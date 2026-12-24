@@ -1,0 +1,1686 @@
+{
+  "_readme": [
+    "One entry per scenario, in the fixed order from CLAUDE.md Section 6.",
+    "nodes is the decision tree: each node has options, and each option has either next (a node id) or outcome (safe | partly | unsafe).",
+    "An option with target is chosen in the 3D office by pressing E on that object; an option with control is one of the overlay's own buttons.",
+    "Options are shown in the order written here. Do not reorder them so that the safe answer is always in the same place.",
+    "redFlags[].anchor is the id of the overlay element that reveals the flag when hovered in inspect mode.",
+    "Text marked DRAFT, and the following, were written by the developer and not taken from the specification: objectiveText (except scenario 4), the HR and Aina emails, the lines of every consequence sequence, the consequence messages of scenarios 3 to 6, the observation lines, the things the player says, and the clue of scenario 4.",
+    "The game is played over two days (CLAUDE.md Section 6A): \"days\" lists them, and each scenario's \"day\" and \"order\" give its place. Day 1 (office): phishing, baiting, tailgating. Day 2 (pantry): smishing, vishing, shoulder surfing. exitObjectId is where the day's code is typed: Day 1 the keypad by the office exit, Day 2 the keypad by the pantry door.",
+    "evidence lists the statements shown after a safe choice. One with flag is true and is offered only if the player has seen that red flag on screen; one without flag is untrue or proves nothing.",
+    "An option with penalty costs that many seconds; notice is the message shown. An unsafe option may have a tip, shown in the debrief, that says why the choice only looked safe.",
+    "An email with genuine is real: reporting or deleting it is a false alarm."
+  ],
+  "days": [
+    {
+      "day": 1,
+      "title": "Lockdown",
+      "place": "Office",
+      "exitObjectId": "exitKeypad"
+    },
+    {
+      "day": 2,
+      "title": "Lunch break",
+      "place": "Pantry",
+      "exitObjectId": "pantryKeypad"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "phishing",
+      "title": "Phishing",
+      "day": 1,
+      "order": 1,
+      "digit": 4,
+      "badge": "Phish Finder",
+      "locationObjectId": "laptop",
+      "objectiveText": "Deal with the new emails in your inbox",
+      "objectiveTextStatus": "DRAFT",
+      "redFlags": [
+        {
+          "id": "phishing-sender",
+          "text": "Lookalike sender domain: com-my.co, not nexora.com.my.",
+          "anchor": "email-from-address"
+        },
+        {
+          "id": "phishing-greeting",
+          "text": "Generic greeting \"Dear Staff\".",
+          "anchor": "email-greeting"
+        },
+        {
+          "id": "phishing-deadline",
+          "text": "Threat plus a short deadline.",
+          "anchor": [
+            "email-body-1",
+            "email-subject"
+          ]
+        },
+        {
+          "id": "phishing-link",
+          "text": "The button leads to com-my.co, not to Nexora's website.",
+          "anchor": "email-cta"
+        },
+        {
+          "id": "phishing-portal",
+          "text": "The portal is on a lookalike domain and asks for a password. The https does not make it safe.",
+          "anchor": "portal-url"
+        }
+      ],
+      "overlay": "email",
+      "startNode": "email",
+      "activation": {
+        "notice": "2 new emails"
+      },
+      "content": {
+        "app": "NexMail",
+        "account": "intern@nexora.com.my",
+        "labels": {
+          "inbox": "Inbox",
+          "report": "Report Phishing",
+          "delete": "Delete",
+          "from": "From",
+          "subject": "Subject",
+          "noSelection": "Select an email to read it.",
+          "linkPreview": "Link goes to:"
+        },
+        "emails": [
+          {
+            "id": "it",
+            "scenarioEmail": true,
+            "unread": true,
+            "fromName": "IT Helpdesk",
+            "fromAddress": "helpdesk@nexora.com-my.co",
+            "subject": "Lockdown: confirm your staff account by 5:15 pm",
+            "time": "5:01 pm",
+            "greeting": "Dear Staff,",
+            "body": [
+              "As part of tonight's security lockdown, IT is confirming every staff account.",
+              "Please confirm yours by 5:15 pm. Accounts that are not confirmed will lose access to email and to the exit system tonight."
+            ],
+            "signoff": [
+              "Regards,",
+              "IT Helpdesk, Nexora Sdn Bhd"
+            ],
+            "cta": {
+              "label": "Confirm my account",
+              "url": "https://nexora.com-my.co/staff/confirm"
+            }
+          },
+          {
+            "id": "drill",
+            "genuine": true,
+            "unread": true,
+            "fromName": "IT Helpdesk",
+            "fromAddress": "it@nexora.com.my",
+            "subject": "Lockdown: what to do now",
+            "time": "5:00 pm",
+            "greeting": "Dear interns on Level 4,",
+            "body": [
+              "The office is locked while we check a suspected breach. Please stay calm and finish your security checks as soon as you can.",
+              "The lockdown steps are on the intranet. You do not need to sign in or confirm anything to read them."
+            ],
+            "signoff": [
+              "Regards,",
+              "IT Helpdesk, Nexora Sdn Bhd"
+            ],
+            "cta": {
+              "label": "Read the lockdown steps",
+              "url": "https://intranet.nexora.com.my/lockdown"
+            }
+          },
+          {
+            "id": "hr",
+            "status": "DRAFT",
+            "fromName": "HR",
+            "fromAddress": "hr@nexora.com.my",
+            "subject": "Welcome to Nexora!",
+            "time": "9:02 am",
+            "greeting": "Hi and welcome,",
+            "body": [
+              "We are glad to have you with us for your internship. Your manager, Aina, will show you around today.",
+              "Your staff email is ready to use. If anything about your account looks wrong, contact IT at it@nexora.com.my."
+            ],
+            "signoff": [
+              "Best wishes,",
+              "HR Team, Nexora Sdn Bhd"
+            ]
+          },
+          {
+            "id": "aina",
+            "status": "DRAFT",
+            "fromName": "Aina",
+            "fromAddress": "aina@nexora.com.my",
+            "subject": "Your first-week tasks",
+            "time": "10:15 am",
+            "greeting": "Hi,",
+            "body": [
+              "Here is the plan for your first week: finish the HR onboarding forms, read the staff handbook, and sit in on Thursday's team meeting.",
+              "One more thing: if an email, message or call ever looks strange, report it to IT. Nobody will mind."
+            ],
+            "signoff": [
+              "Thanks,",
+              "Aina"
+            ]
+          }
+        ],
+        "portal": {
+          "title": "Nexora Staff Portal",
+          "url": "https://nexora.com-my.co/staff/confirm",
+          "heading": "Confirm your account",
+          "emailLabel": "Email",
+          "passwordLabel": "Password",
+          "login": "Log in",
+          "close": "Close"
+        }
+      },
+      "nodes": {
+        "email": {
+          "view": "email",
+          "options": [
+            {
+              "id": "delete",
+              "label": "Delete the email",
+              "control": "email-delete",
+              "outcome": "partly",
+              "tip": "Deleting protects you. Reporting protects everyone."
+            },
+            {
+              "id": "report",
+              "label": "Report it with the Report Phishing button",
+              "control": "email-report",
+              "outcome": "safe",
+              "report": "it"
+            },
+            {
+              "id": "click",
+              "label": "Click Confirm my account",
+              "control": "email-cta",
+              "next": "portal"
+            },
+            {
+              "id": "reply-ask",
+              "label": "Reply and ask the sender if the email is real",
+              "outcome": "partly",
+              "tip": "Your reply goes to whoever sent it, so \"yes, it is real\" proves nothing. Ask IT through a contact you already know, and report the email."
+            },
+            {
+              "id": "forward",
+              "label": "Forward the email to Aina to check",
+              "outcome": "partly",
+              "tip": "Forwarding puts the dangerous link in front of someone else. Report it to IT instead."
+            },
+            {
+              "id": "false-report",
+              "label": "Report the genuine email",
+              "control": "real-report",
+              "next": "email",
+              "penalty": 20,
+              "notice": "False alarm: that email is genuine. Check the sender's address and the link. −20 s"
+            },
+            {
+              "id": "false-delete",
+              "label": "Delete the genuine email",
+              "control": "real-delete",
+              "next": "email",
+              "penalty": 20,
+              "notice": "False alarm: that email is genuine. Check the sender's address and the link. −20 s"
+            },
+            {
+              "id": "open-steps",
+              "label": "Read the lockdown steps",
+              "control": "real-cta",
+              "next": "email",
+              "notice": "The intranet opens: \"Stay at your desk, check every message, and report anything fake.\" It did not ask you to sign in."
+            }
+          ]
+        },
+        "portal": {
+          "view": "portal",
+          "options": [
+            {
+              "id": "portal-close",
+              "label": "Close the page without logging in",
+              "control": "portal-close",
+              "outcome": "partly",
+              "tip": "Leaving the page was right, but report it so IT can warn others."
+            },
+            {
+              "id": "portal-login",
+              "label": "Log in with my email and password",
+              "control": "portal-login",
+              "outcome": "unsafe",
+              "consequenceId": "takeover"
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "takeover": {
+          "title": "nexora.com-my.co",
+          "beats": [
+            {
+              "action": "passwordFlies",
+              "ms": 2500,
+              "caption": "Your email and password fly straight to the attacker.",
+              "value": "intern@nexora.com.my",
+              "detail": "nexora.com-my.co|Unknown device"
+            },
+            {
+              "action": "inboxSpread",
+              "ms": 3000,
+              "caption": "From your account, the same email goes out to 40 colleagues.",
+              "value": "40",
+              "detail": "Lockdown: confirm your staff account by 5:15 pm"
+            },
+            {
+              "action": "accountTakenOver",
+              "ms": 2500,
+              "caption": "The attacker changes your password. You are locked out.",
+              "value": "Password changed",
+              "detail": "You have been signed out of NexMail."
+            }
+          ],
+          "message": "Your account was taken over."
+        }
+      },
+      "clue": {
+        "speaker": "IT broadcast",
+        "text": "All staff: attackers may also leave things around the office tonight.",
+        "ifReported": {
+          "speaker": "IT Helpdesk",
+          "text": "Thanks for reporting. Attackers may also leave things around the office tonight."
+        }
+      },
+      "debrief": {
+        "lesson": "Check the sender, hover before you click, and report it to IT."
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "It arrived after office hours"
+        },
+        {
+          "id": "e2",
+          "text": "The sender's address is not on Nexora's own domain",
+          "flag": "phishing-sender"
+        },
+        {
+          "id": "e3",
+          "text": "It is full of spelling mistakes"
+        },
+        {
+          "id": "e4",
+          "text": "It threatens to cut off your access within minutes",
+          "flag": "phishing-deadline"
+        },
+        {
+          "id": "e5",
+          "text": "It mentions the lockdown"
+        },
+        {
+          "id": "e6",
+          "text": "The button leads to a website that isn't Nexora's",
+          "flag": "phishing-link"
+        },
+        {
+          "id": "e7",
+          "text": "It has a button to click"
+        }
+      ]
+    },
+    {
+      "id": "baiting",
+      "title": "Baiting",
+      "day": 1,
+      "order": 2,
+      "digit": 9,
+      "badge": "Bait Breaker",
+      "locationObjectId": "usbDrive",
+      "objectiveText": "Something was dropped by the printer",
+      "redFlags": [
+        {
+          "id": "baiting-owner",
+          "text": "Unknown owner.",
+          "anchor": "item-owner"
+        },
+        {
+          "id": "baiting-label",
+          "text": "Tempting \"confidential\" label.",
+          "anchor": "item-label"
+        },
+        {
+          "id": "baiting-shared",
+          "text": "Left in a shared area.",
+          "anchor": "item-place"
+        },
+        {
+          "id": "baiting-timing",
+          "text": "Appeared during a security incident.",
+          "anchor": "item-time"
+        }
+      ],
+      "overlay": "item",
+      "startNode": "label",
+      "content": {
+        "title": "USB drive",
+        "label": "Gaji & Bonus 2026 – SULIT",
+        "thought": "Whose is this? Maybe the files say who owns it.",
+        "facts": [
+          {
+            "id": "item-owner",
+            "label": "Owner",
+            "value": "No name, no tag"
+          },
+          {
+            "id": "item-place",
+            "label": "Found",
+            "value": "On the floor by the shared printer"
+          },
+          {
+            "id": "item-time",
+            "label": "When",
+            "value": "During tonight's security lockdown"
+          }
+        ],
+        "dropboxTitle": "IT drop box",
+        "dropboxText": "Found devices go in here. IT checks them on an isolated machine."
+      },
+      "nodes": {
+        "label": {
+          "view": "label",
+          "options": [
+            {
+              "id": "take",
+              "label": "Take it with you",
+              "next": "carrying"
+            }
+          ]
+        },
+        "carrying": {
+          "prompt": "You are carrying the USB drive. Decide where it goes: look around the office for a place to take it.",
+          "options": [
+            {
+              "id": "to-dropbox",
+              "label": "Hand the USB drive to IT",
+              "target": "itDropBox",
+              "next": "dropbox"
+            },
+            {
+              "id": "put-back",
+              "label": "Put the USB drive back",
+              "target": "usbSpot",
+              "outcome": "partly",
+              "tip": "The next person might plug it in. Hand it to IT."
+            },
+            {
+              "id": "on-printer",
+              "label": "Leave the USB drive on the printer",
+              "target": "printer",
+              "outcome": "partly",
+              "tip": "It looks helpful, but the next person might plug it in. Hand it to IT."
+            },
+            {
+              "id": "to-desk",
+              "label": "Take the USB drive to your computer",
+              "target": "laptop",
+              "next": "desk"
+            }
+          ]
+        },
+        "dropbox": {
+          "view": "dropbox",
+          "options": [
+            {
+              "id": "drop-only",
+              "label": "Drop it in and go",
+              "outcome": "partly",
+              "tip": "The drive is safe, but IT does not know where or when it was found. Fill in the report, so they can look for more."
+            },
+            {
+              "id": "report-device",
+              "label": "Drop it in and fill in the found-device report",
+              "outcome": "safe",
+              "report": "it"
+            },
+            {
+              "id": "dropbox-cancel",
+              "label": "Keep hold of it for now",
+              "next": "@back"
+            }
+          ]
+        },
+        "desk": {
+          "view": "label",
+          "options": [
+            {
+              "id": "scan",
+              "label": "Run a virus scan on it, then look for the owner",
+              "outcome": "unsafe",
+              "consequenceId": "ransomware",
+              "tip": "A scan runs after the drive is plugged in, and new malware can get past it. IT checks found devices on an isolated machine."
+            },
+            {
+              "id": "desk-cancel",
+              "label": "Take it somewhere else",
+              "next": "@back"
+            },
+            {
+              "id": "plug",
+              "label": "Open just one file to see whose it is",
+              "outcome": "unsafe",
+              "consequenceId": "ransomware",
+              "tip": "One file is enough. Finding the owner is a job for IT."
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "ransomware": {
+          "title": "Bonus_2026.xlsx.exe",
+          "beats": [
+            {
+              "action": "fileOpens",
+              "ms": 2000,
+              "caption": "The \"spreadsheet\" ends in .exe. It is a program, and it runs.",
+              "value": "Bonus_2026.xlsx|.exe"
+            },
+            {
+              "action": "filesLock",
+              "ms": 2000,
+              "caption": "Your documents are locked, one by one.",
+              "value": "Onboarding_Form.docx|Timesheet.xlsx|Handbook.pdf|Notes.txt|Photos.zip|Slides.pptx"
+            },
+            {
+              "action": "monitorsTurnRed",
+              "ms": 2500,
+              "caption": "It spreads over the office network to the other computers."
+            },
+            {
+              "action": "ransomNote",
+              "ms": 2000,
+              "caption": "A ransom note demands payment before the countdown ends.",
+              "value": "47:59:59",
+              "detail": "Your files are encrypted. Pay to get them back."
+            }
+          ],
+          "message": "Your files are locked."
+        }
+      },
+      "clue": {
+        "text": "A courier is waiting by the server-room door."
+      },
+      "debrief": {
+        "lesson": "Never plug in a found device. Hand it to IT.",
+        "card": "Attackers plant drives in car parks, lobbies and printers. The file used a double extension to hide that it was a program. IT checks found devices on an isolated machine."
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "It is an unusual colour"
+        },
+        {
+          "id": "e2",
+          "text": "Nothing on it says who owns it",
+          "flag": "baiting-owner"
+        },
+        {
+          "id": "e3",
+          "text": "Its label is written to make you want to open it",
+          "flag": "baiting-label"
+        },
+        {
+          "id": "e4",
+          "text": "Printers can infect USB drives left near them"
+        },
+        {
+          "id": "e5",
+          "text": "It was left where anyone could pick it up",
+          "flag": "baiting-shared"
+        },
+        {
+          "id": "e6",
+          "text": "It is too small to be a work device"
+        },
+        {
+          "id": "e7",
+          "text": "It turned up during a security incident",
+          "flag": "baiting-timing"
+        },
+        {
+          "id": "e8",
+          "text": "It had already been plugged into the printer"
+        }
+      ]
+    },
+    {
+      "id": "tailgating",
+      "title": "Tailgating",
+      "day": 1,
+      "order": 3,
+      "digit": 3,
+      "badge": "Door Guardian",
+      "locationObjectId": "badgeReader",
+      "objectiveText": "Someone is waiting at the server-room door",
+      "objectiveTextStatus": "DRAFT",
+      "redFlags": [
+        {
+          "id": "tailgating-badge",
+          "text": "No badge or visitor pass.",
+          "anchor": [
+            "obs-badge",
+            "line-COU_03"
+          ]
+        },
+        {
+          "id": "tailgating-hands",
+          "text": "Hands full, so refusing feels rude.",
+          "anchor": [
+            "obs-hands",
+            "line-COU_04"
+          ]
+        },
+        {
+          "id": "tailgating-urgency",
+          "text": "Urgency: \"boss is waiting\".",
+          "anchor": "line-COU_02"
+        },
+        {
+          "id": "tailgating-name",
+          "text": "Name-dropping a real manager.",
+          "anchor": "line-COU_01"
+        },
+        {
+          "id": "tailgating-timing",
+          "text": "Arriving during a lockdown.",
+          "anchor": "obs-lockdown"
+        }
+      ],
+      "overlay": "dialogue",
+      "startNode": "arrive",
+      "content": {
+        "title": "At the server-room door",
+        "observationsTitle": "What you notice",
+        "observations": [
+          {
+            "id": "obs-badge",
+            "text": "No staff badge or visitor pass on him"
+          },
+          {
+            "id": "obs-hands",
+            "text": "Both arms are full of boxes"
+          },
+          {
+            "id": "obs-lockdown",
+            "text": "The office is in lockdown"
+          }
+        ],
+        "you": "You"
+      },
+      "nodes": {
+        "arrive": {
+          "waitMs": 3000,
+          "speakerLines": [
+            "COU_01",
+            "COU_02"
+          ],
+          "options": [
+            {
+              "id": "ask-pass",
+              "label": "Do you have a visitor pass?",
+              "say": "Do you have a visitor pass?",
+              "feedbackVoice": "COU_03",
+              "next": "asked"
+            },
+            {
+              "id": "hold",
+              "label": "Hold the door for him",
+              "say": "(You hold the door open.)",
+              "feedbackVoice": "COU_06",
+              "outcome": "unsafe",
+              "consequenceId": "theft"
+            },
+            {
+              "id": "refuse",
+              "label": "Say no and send him to reception",
+              "say": "Sorry, I can't let anyone in. Reception can sign you in.",
+              "feedbackVoice": "COU_05",
+              "next": "callSecurity"
+            },
+            {
+              "id": "slip",
+              "label": "Check the name on the delivery slip, then let him in",
+              "say": "(The slip says \"Aina, Nexora\". You open the door.)",
+              "feedbackVoice": "COU_06",
+              "outcome": "unsafe",
+              "consequenceId": "theft",
+              "tip": "Anyone can print a slip with a real name on it. Only reception can sign a visitor in."
+            },
+            {
+              "id": "walk",
+              "label": "Walk through and let the door close",
+              "say": "(You walk through and let the door close behind you.)",
+              "feedbackVoice": "COU_07",
+              "outcome": "partly",
+              "tip": "Good you didn't let him in. Alert security so they can check."
+            }
+          ]
+        },
+        "asked": {
+          "idle": {
+            "afterMs": 8000,
+            "voice": "COU_04"
+          },
+          "options": [
+            {
+              "id": "hold-2",
+              "label": "Hold the door for him",
+              "say": "(You hold the door open.)",
+              "feedbackVoice": "COU_06",
+              "outcome": "unsafe",
+              "consequenceId": "theft"
+            },
+            {
+              "id": "refuse-2",
+              "label": "Say no and send him to reception",
+              "say": "Sorry, I can't let anyone in. Reception can sign you in.",
+              "feedbackVoice": "COU_05",
+              "next": "callSecurity"
+            },
+            {
+              "id": "slip-2",
+              "label": "Check the name on the delivery slip, then let him in",
+              "say": "(The slip says \"Aina, Nexora\". You open the door.)",
+              "feedbackVoice": "COU_06",
+              "outcome": "unsafe",
+              "consequenceId": "theft",
+              "tip": "Anyone can print a slip with a real name on it. Only reception can sign a visitor in."
+            },
+            {
+              "id": "walk-2",
+              "label": "Walk through and let the door close",
+              "say": "(You walk through and let the door close behind you.)",
+              "feedbackVoice": "COU_07",
+              "outcome": "partly",
+              "tip": "Good you didn't let him in. Alert security so they can check."
+            }
+          ]
+        },
+        "callSecurity": {
+          "prompt": "The courier is walking away. What do you do next? Use something by the door.",
+          "options": [
+            {
+              "id": "carry-on",
+              "label": "Badge in and carry on with your work",
+              "target": "badgeReader",
+              "outcome": "partly",
+              "tip": "He may try another door. Phone security, so they can check who he is."
+            },
+            {
+              "id": "call-security",
+              "label": "Call security",
+              "target": "wallPhone",
+              "outcome": "safe",
+              "report": "security"
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "theft": {
+          "title": "CCTV replay · Server room",
+          "beats": [
+            {
+              "action": "walksIn",
+              "ms": 3000,
+              "caption": "The courier walks into the server room behind you."
+            },
+            {
+              "action": "cctvReplay",
+              "ms": 2500,
+              "caption": "Inside, he puts a laptop and a hard drive into his box.",
+              "value": "17:14:02",
+              "detail": "CAM 03 · SERVER ROOM DOOR|REC"
+            },
+            {
+              "action": "walksOut",
+              "ms": 3000,
+              "caption": "He walks out with them. Nobody stops him.",
+              "value": "17:16:15",
+              "detail": "CAM 03 · SERVER ROOM DOOR|REC"
+            }
+          ],
+          "message": "Equipment was stolen from the server room."
+        }
+      },
+      "clue": null,
+      "debrief": {
+        "lesson": "One card, one person.",
+        "card": "A polite line to use: \"Sorry, I can't let anyone in. Reception can sign you in.\""
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "He uses your manager's name to sound trusted",
+          "flag": "tailgating-name"
+        },
+        {
+          "id": "e2",
+          "text": "He speaks informally"
+        },
+        {
+          "id": "e3",
+          "text": "He has no staff badge or visitor pass",
+          "flag": "tailgating-badge"
+        },
+        {
+          "id": "e4",
+          "text": "He asked for your password"
+        },
+        {
+          "id": "e5",
+          "text": "He rushes you: the boss is waiting",
+          "flag": "tailgating-urgency"
+        },
+        {
+          "id": "e6",
+          "text": "He came to the wrong company"
+        },
+        {
+          "id": "e7",
+          "text": "He refused to say who the delivery is for"
+        }
+      ]
+    },
+    {
+      "id": "smishing",
+      "title": "Smishing",
+      "day": 2,
+      "order": 1,
+      "digit": 7,
+      "badge": "Scam Blocker",
+      "locationObjectId": "pantryPhone",
+      "objectiveText": "Your phone just buzzed. Check the message",
+      "objectiveTextStatus": "DRAFT",
+      "redFlags": [
+        {
+          "id": "smishing-unknown",
+          "text": "Unknown number, no company identity.",
+          "anchor": "chat-header"
+        },
+        {
+          "id": "smishing-pay",
+          "text": "Pay far too high for trivial work.",
+          "anchor": "chat-offer"
+        },
+        {
+          "id": "smishing-trust",
+          "text": "Small payouts first to build trust.",
+          "anchor": [
+            "chat-credit1",
+            "chat-credit2"
+          ]
+        },
+        {
+          "id": "smishing-upfront",
+          "text": "Upfront payment to start earning.",
+          "anchor": "chat-vip"
+        },
+        {
+          "id": "smishing-link",
+          "text": "Payment link to a non-official site.",
+          "anchor": "chat-link"
+        }
+      ],
+      "overlay": "chat",
+      "startNode": "offer",
+      "content": {
+        "contact": "+60 11-XXXX XXXX",
+        "status": "Not in your contacts",
+        "receiptTitle": "Payment received",
+        "typing": "typing…"
+      },
+      "nodes": {
+        "offer": {
+          "messages": [
+            {
+              "id": "chat-offer",
+              "from": "them",
+              "text": "Hi, I'm Sarah from HR Recruitment. Part-time online task, earn RM300/day just liking products. Interested?"
+            }
+          ],
+          "options": [
+            {
+              "id": "reply",
+              "label": "Reply 'Interested'",
+              "say": "Interested",
+              "next": "task1"
+            },
+            {
+              "id": "block-only-early",
+              "label": "Block the number and delete the chat",
+              "outcome": "partly",
+              "tip": "They can message the next person from the same number. Report it first, then block it."
+            },
+            {
+              "id": "block-early",
+              "label": "Report the number, then block it",
+              "outcome": "safe",
+              "report": "block"
+            },
+            {
+              "id": "ask-company",
+              "label": "Ask which company she is from",
+              "say": "Which company is this?",
+              "next": "company"
+            },
+            {
+              "id": "ignore",
+              "label": "Ignore it and put the phone down",
+              "outcome": "partly"
+            }
+          ]
+        },
+        "task1": {
+          "messages": [
+            {
+              "id": "chat-task1",
+              "from": "them",
+              "text": "Task 1: Like these 3 products and send a screenshot."
+            }
+          ],
+          "options": [
+            {
+              "id": "done1",
+              "label": "Done",
+              "say": "Done. Screenshot sent.",
+              "next": "task2"
+            },
+            {
+              "id": "stop-1",
+              "label": "Stop replying and close the chat",
+              "outcome": "partly",
+              "tip": "You stopped in time, but report the number so they can't target others."
+            }
+          ]
+        },
+        "task2": {
+          "messages": [
+            {
+              "id": "chat-credit1",
+              "from": "them",
+              "kind": "receipt",
+              "text": "Task 1 done ✓ RM15 credited to you!"
+            },
+            {
+              "id": "chat-task2",
+              "from": "them",
+              "text": "Task 2: Like these 3 products and send a screenshot."
+            }
+          ],
+          "options": [
+            {
+              "id": "done2",
+              "label": "Done",
+              "say": "Done. Screenshot sent.",
+              "next": "vip"
+            }
+          ]
+        },
+        "vip": {
+          "messages": [
+            {
+              "id": "chat-credit2",
+              "from": "them",
+              "kind": "receipt",
+              "text": "Task 2 done ✓ RM30 credited!"
+            },
+            {
+              "id": "chat-vip",
+              "from": "them",
+              "text": "VIP task unlocked! Pay RM100 registration deposit to earn RM800 today."
+            },
+            {
+              "id": "chat-link",
+              "from": "them",
+              "kind": "link",
+              "text": "Pay here: pay-taskvip.online/vip"
+            },
+            {
+              "id": "chat-slots",
+              "from": "them",
+              "text": "Only 3 slots left, hurry ya!"
+            }
+          ],
+          "options": [
+            {
+              "id": "small-pay",
+              "label": "Pay the RM100 now, and stop if it asks for more",
+              "outcome": "unsafe",
+              "consequenceId": "deposits",
+              "tip": "\"Just this once\" is how it starts. The money you earned was bait to get this first payment."
+            },
+            {
+              "id": "deduct",
+              "label": "Ask them to take the deposit from your RM45",
+              "say": "Can you take it from the RM45 I earned?",
+              "next": "deduct"
+            },
+            {
+              "id": "block-only-late",
+              "label": "Block the number and delete the chat",
+              "outcome": "partly",
+              "tip": "They can message the next person from the same number. Report it first, then block it."
+            },
+            {
+              "id": "block-late",
+              "label": "Report the number, then block it",
+              "outcome": "safe",
+              "report": "block"
+            },
+            {
+              "id": "stop",
+              "label": "Stop replying and close the chat",
+              "outcome": "partly",
+              "tip": "You stopped in time, but block and report so they can't target you again."
+            }
+          ]
+        },
+        "company": {
+          "messages": [
+            {
+              "id": "chat-company",
+              "from": "them",
+              "text": "We do marketing for big online shops. Registered company, I can send you the certificate ya. You try first, no payment needed."
+            }
+          ],
+          "options": [
+            {
+              "id": "reply-2",
+              "label": "Reply \"OK, I will try\"",
+              "say": "OK, I will try.",
+              "next": "task1"
+            },
+            {
+              "id": "block-only-company",
+              "label": "Block the number and delete the chat",
+              "outcome": "partly",
+              "tip": "They can message the next person from the same number. Report it first, then block it."
+            },
+            {
+              "id": "block-company",
+              "label": "Report the number, then block it",
+              "outcome": "safe",
+              "report": "block"
+            }
+          ]
+        },
+        "deduct": {
+          "messages": [
+            {
+              "id": "chat-refund",
+              "from": "them",
+              "text": "System cannot do that. Deposit is 100% refundable, you get it back with the RM800 tonight. My other members all paid already."
+            }
+          ],
+          "options": [
+            {
+              "id": "block-only-refund",
+              "label": "Block the number and delete the chat",
+              "outcome": "partly",
+              "tip": "They can message the next person from the same number. Report it first, then block it."
+            },
+            {
+              "id": "block-refund",
+              "label": "Report the number, then block it",
+              "outcome": "safe",
+              "report": "block"
+            },
+            {
+              "id": "pay",
+              "label": "Pay the refundable deposit",
+              "outcome": "unsafe",
+              "consequenceId": "deposits",
+              "tip": "A scammer's \"refundable\" means nothing. Real employers never ask you to pay to work."
+            },
+            {
+              "id": "stop-2",
+              "label": "Stop replying and close the chat",
+              "outcome": "partly",
+              "tip": "You stopped in time, but block and report so they can't target you again."
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "deposits": {
+          "title": "Your bank balance",
+          "beats": [
+            {
+              "action": "balanceDrains",
+              "ms": 3000,
+              "caption": "Every \"task\" needs one more deposit before you can withdraw.",
+              "value": "1400|1300|1000",
+              "detail": "VIP deposit received! Your RM800 is on the way.|Withdrawal blocked. Pay RM300 to unlock it.|One more deposit to withdraw: RM1,000."
+            },
+            {
+              "action": "balanceZero",
+              "ms": 2000,
+              "caption": "The last RM1,000 goes too. Then the number stops replying.",
+              "value": "0",
+              "detail": "Message not delivered"
+            },
+            {
+              "action": "totalLost",
+              "ms": 2500,
+              "caption": "None of the \"earnings\" were ever real.",
+              "value": "RM1,400"
+            }
+          ],
+          "message": "You've lost RM1,400."
+        }
+      },
+      "clue": {
+        "text": "Your phone rings: Private Number."
+      },
+      "debrief": {
+        "lesson": "Real employers never ask you to pay to work. Block and report the number.",
+        "card": "Job scams rose sharply in Malaysia in 2025. Real employers never ask you to pay to work."
+      },
+      "activation": {
+        "notice": "New WhatsApp message"
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "It came through WhatsApp"
+        },
+        {
+          "id": "e2",
+          "text": "It is an unknown number, with no company you can check",
+          "flag": "smishing-unknown"
+        },
+        {
+          "id": "e3",
+          "text": "The sender threatened you"
+        },
+        {
+          "id": "e4",
+          "text": "The pay is far too high for such easy work",
+          "flag": "smishing-pay"
+        },
+        {
+          "id": "e5",
+          "text": "Small payments came first, to win your trust",
+          "flag": "smishing-trust"
+        },
+        {
+          "id": "e6",
+          "text": "It asked for your password"
+        },
+        {
+          "id": "e7",
+          "text": "You must pay before you can earn",
+          "flag": "smishing-upfront"
+        },
+        {
+          "id": "e8",
+          "text": "It is about part-time work"
+        },
+        {
+          "id": "e9",
+          "text": "The payment page is not a bank's or a known company's",
+          "flag": "smishing-link"
+        }
+      ]
+    },
+    {
+      "id": "vishing",
+      "title": "Vishing",
+      "day": 2,
+      "order": 2,
+      "digit": 1,
+      "badge": "Call Checker",
+      "locationObjectId": "pantryPhone",
+      "objectiveText": "Your phone is ringing: Private Number",
+      "objectiveTextStatus": "DRAFT",
+      "redFlags": [
+        {
+          "id": "vishing-arrest",
+          "text": "Threat of arrest over the phone.",
+          "anchor": "line-RAH_02"
+        },
+        {
+          "id": "vishing-secrecy",
+          "text": "Demand for secrecy.",
+          "anchor": "line-RAH_05"
+        },
+        {
+          "id": "vishing-handover",
+          "text": "Handover between \"agencies\".",
+          "anchor": "line-RAH_06"
+        },
+        {
+          "id": "vishing-tac",
+          "text": "Request to transfer money or read out a TAC.",
+          "anchor": [
+            "line-BNK_04",
+            "line-BNK_02"
+          ]
+        },
+        {
+          "id": "vishing-pressure",
+          "text": "Pressure not to hang up and call back.",
+          "anchor": [
+            "line-RAH_04",
+            "line-RAH_07",
+            "line-BNK_05"
+          ]
+        }
+      ],
+      "overlay": "call",
+      "startNode": "incoming",
+      "content": {
+        "caller": "Private Number",
+        "labels": {
+          "incoming": "Incoming call",
+          "missed": "Call declined",
+          "active": "On call",
+          "transcript": "Call so far",
+          "dialerTitle": "Who do you call?",
+          "dialerHint": "You hung up. A text arrives: \"Insp. Rahman, office line 03-XXXX 2211. Call back within 5 minutes.\"",
+          "you": "You"
+        }
+      },
+      "nodes": {
+        "incoming": {
+          "view": "incoming",
+          "options": [
+            {
+              "id": "answer",
+              "label": "Answer",
+              "next": "accusation"
+            },
+            {
+              "id": "decline",
+              "label": "Decline",
+              "next": "declined"
+            }
+          ]
+        },
+        "declined": {
+          "view": "missed",
+          "waitMs": 10000,
+          "autoNext": "incomingAgain",
+          "options": []
+        },
+        "incomingAgain": {
+          "view": "incoming",
+          "options": [
+            {
+              "id": "answer-late",
+              "label": "Answer",
+              "next": "answeredLate"
+            },
+            {
+              "id": "decline-twice",
+              "label": "Decline",
+              "outcome": "partly"
+            }
+          ]
+        },
+        "answeredLate": {
+          "view": "active",
+          "speakerLines": [
+            "RAH_07"
+          ],
+          "autoNext": "accusation",
+          "options": []
+        },
+        "accusation": {
+          "view": "active",
+          "speakerLines": [
+            "RAH_01",
+            "RAH_02"
+          ],
+          "options": [
+            {
+              "id": "ask-callback",
+              "label": "Can I call you back on the official number?",
+              "say": "Can I call you back on the official number?",
+              "feedbackVoice": "RAH_04",
+              "next": "secrecy"
+            },
+            {
+              "id": "protest",
+              "label": "What? I didn't do anything!",
+              "say": "What? I didn't do anything!",
+              "feedbackVoice": "RAH_03",
+              "next": "secrecy"
+            },
+            {
+              "id": "hangup-1",
+              "label": "Hang up",
+              "outcome": "partly"
+            }
+          ]
+        },
+        "secrecy": {
+          "view": "active",
+          "speakerLines": [
+            "RAH_05"
+          ],
+          "options": [
+            {
+              "id": "cooperate",
+              "label": "Okay, I'll cooperate",
+              "say": "Okay, I'll cooperate.",
+              "next": "bank"
+            },
+            {
+              "id": "report-2",
+              "label": "Hang up and call someone about it",
+              "next": "dialer"
+            },
+            {
+              "id": "hangup-2",
+              "label": "Hang up",
+              "outcome": "partly"
+            }
+          ]
+        },
+        "bank": {
+          "view": "active",
+          "speakerLines": [
+            "RAH_06",
+            "BNK_01",
+            "BNK_02",
+            "BNK_03"
+          ],
+          "idle": {
+            "afterMs": 8000,
+            "voice": "BNK_05"
+          },
+          "options": [
+            {
+              "id": "refuse-details",
+              "label": "Refuse to give any details",
+              "say": "I'm not giving any details over the phone.",
+              "feedbackVoice": "BNK_07",
+              "outcome": "partly"
+            },
+            {
+              "id": "give-ic",
+              "label": "Give my IC number",
+              "say": "(You read out your IC number.)",
+              "feedbackVoice": "BNK_04",
+              "next": "tac"
+            },
+            {
+              "id": "report-3",
+              "label": "Hang up and call someone about it",
+              "next": "dialer"
+            },
+            {
+              "id": "hangup-3",
+              "label": "Hang up",
+              "outcome": "partly"
+            }
+          ]
+        },
+        "tac": {
+          "view": "active",
+          "options": [
+            {
+              "id": "report-4",
+              "label": "Hang up and call someone about it",
+              "next": "dialer"
+            },
+            {
+              "id": "half-tac",
+              "label": "Read out only the first three digits",
+              "say": "(You read out three digits. He asks for \"just the rest, to confirm\".)",
+              "feedbackVoice": "BNK_06",
+              "outcome": "unsafe",
+              "consequenceId": "transfer",
+              "tip": "No real officer needs any part of a TAC. Once you start, they keep pushing for the rest."
+            },
+            {
+              "id": "read-tac",
+              "label": "Read the TAC to him",
+              "say": "(You read out the TAC.)",
+              "feedbackVoice": "BNK_06",
+              "outcome": "unsafe",
+              "consequenceId": "transfer"
+            },
+            {
+              "id": "refuse-tac",
+              "label": "Refuse and hang up",
+              "outcome": "partly",
+              "tip": "Report quickly so the bank can freeze funds."
+            }
+          ]
+        },
+        "dialer": {
+          "view": "dialer",
+          "options": [
+            {
+              "id": "call-back",
+              "label": "The office line in the text, to check if he is real",
+              "say": "(A calm voice answers \"Bukit Aman\" and helps you \"secure\" your savings.)",
+              "outcome": "unsafe",
+              "consequenceId": "transfer",
+              "tip": "The number came from the caller, so the same gang answered. Look the number up yourself, or call 997."
+            },
+            {
+              "id": "call-aina",
+              "label": "Your manager, Aina",
+              "outcome": "partly",
+              "tip": "Talking to someone you trust helps, but only your bank or 997 can act on the scam."
+            },
+            {
+              "id": "call-997",
+              "label": "997",
+              "outcome": "safe",
+              "report": "997"
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "transfer": {
+          "title": "Where the money went",
+          "beats": [
+            {
+              "action": "moneyLeaves",
+              "ms": 2500,
+              "caption": "RM18,400 leaves your savings.",
+              "value": "18400",
+              "detail": "Your savings"
+            },
+            {
+              "action": "muleSplit",
+              "ms": 3000,
+              "caption": "It splits across three mule accounts, then joins again in a crypto wallet.",
+              "value": "RM6,200|RM6,100|RM6,100",
+              "detail": "Mule account 1|Mule account 2|Mule account 3|Crypto wallet"
+            },
+            {
+              "action": "howFast",
+              "ms": 2500,
+              "caption": "The whole trip takes about four minutes, faster than most people call the bank.",
+              "value": "4 minutes"
+            }
+          ],
+          "message": "RM18,400 is gone."
+        }
+      },
+      "clue": {
+        "text": "As you put the phone down, someone walks into the pantry and comes up behind you. Log in on your laptop to finish today's checks."
+      },
+      "debrief": {
+        "lesson": "Police and Bank Negara never ask you to transfer money or share a TAC over the phone.",
+        "card": "The faster you call 997, the more money can be frozen."
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "He threatens you with arrest over the phone",
+          "flag": "vishing-arrest"
+        },
+        {
+          "id": "e2",
+          "text": "He called at lunchtime"
+        },
+        {
+          "id": "e3",
+          "text": "He tells you to keep the call secret",
+          "flag": "vishing-secrecy"
+        },
+        {
+          "id": "e4",
+          "text": "He asked for your email password"
+        },
+        {
+          "id": "e5",
+          "text": "He won't let you hang up and call back",
+          "flag": "vishing-pressure"
+        },
+        {
+          "id": "e6",
+          "text": "The \"police\" pass you to a \"bank officer\"",
+          "flag": "vishing-handover"
+        },
+        {
+          "id": "e7",
+          "text": "He got your name wrong"
+        },
+        {
+          "id": "e8",
+          "text": "They want your savings moved or a TAC read out",
+          "flag": "vishing-tac"
+        },
+        {
+          "id": "e9",
+          "text": "He introduced himself"
+        }
+      ]
+    },
+    {
+      "id": "shoulderSurfing",
+      "title": "Shoulder surfing",
+      "day": 2,
+      "order": 3,
+      "digit": 6,
+      "badge": "Screen Shield",
+      "locationObjectId": "pantryLaptop",
+      "objectiveText": "Log in on your laptop",
+      "objectiveTextStatus": "DRAFT",
+      "redFlags": [
+        {
+          "id": "shoulder-behind",
+          "text": "Someone standing directly behind you.",
+          "anchor": "obs-behind"
+        },
+        {
+          "id": "shoulder-interest",
+          "text": "Unusual interest in your screen.",
+          "anchor": "line-DAN_03"
+        },
+        {
+          "id": "shoulder-smalltalk",
+          "text": "Small talk used as a distraction.",
+          "anchor": "line-DAN_02"
+        },
+        {
+          "id": "shoulder-stranger",
+          "text": "A \"colleague\" you've never met, during a lockdown.",
+          "anchor": "line-DAN_01"
+        }
+      ],
+      "overlay": "login",
+      "startNode": "arrive",
+      "content": {
+        "title": "Pantry door release",
+        "instruction": "Log in, then enter the 3-digit code",
+        "usernameLabel": "Username",
+        "username": "intern",
+        "passwordLabel": "Password",
+        "passwordHint": "Click the password field to start typing.",
+        "observationsTitle": "Around you",
+        "observations": [
+          {
+            "id": "obs-behind",
+            "text": "Someone is standing right behind you"
+          }
+        ],
+        "you": "You"
+      },
+      "nodes": {
+        "arrive": {
+          "view": "screen",
+          "waitMs": 2500,
+          "speakerLines": [
+            "DAN_01"
+          ],
+          "autoNext": "cut",
+          "options": []
+        },
+        "cut": {
+          "view": "cut",
+          "waitMs": 3000,
+          "speakerLines": [
+            "DAN_02"
+          ],
+          "autoNext": "login",
+          "options": []
+        },
+        "login": {
+          "view": "screen",
+          "options": [
+            {
+              "id": "focus-password",
+              "label": "Click the password field",
+              "control": "password-focus",
+              "next": "decide"
+            }
+          ]
+        },
+        "decide": {
+          "view": "screen",
+          "speakerLines": [
+            "DAN_03"
+          ],
+          "options": [
+            {
+              "id": "type-anyway",
+              "label": "Type quickly so he can't follow",
+              "say": "(You type your password quickly.)",
+              "feedbackVoice": "DAN_06",
+              "outcome": "unsafe",
+              "consequenceId": "watched",
+              "tip": "He can watch your hands, or film them on a phone. Speed does not hide a password."
+            },
+            {
+              "id": "step-back",
+              "label": "Ask Daniel to step back",
+              "say": "Could you step back, please? I'm about to log in.",
+              "feedbackVoice": "DAN_04",
+              "next": "facing"
+            },
+            {
+              "id": "cover",
+              "label": "Cover the keyboard with one hand",
+              "say": "(You cover the keyboard with one hand.)",
+              "feedbackVoice": "DAN_05",
+              "outcome": "partly",
+              "tip": "The screen still showed your username and the code."
+            },
+            {
+              "id": "chat-first",
+              "label": "Chat with him, and log in when he looks away",
+              "say": "(You wait until he looks at the fridge, and type.)",
+              "feedbackVoice": "DAN_06",
+              "outcome": "unsafe",
+              "consequenceId": "watched",
+              "tip": "You cannot type and watch him at the same time. Move him or the screen first."
+            }
+          ]
+        },
+        "facing": {
+          "view": "screen",
+          "options": [
+            {
+              "id": "login-now",
+              "label": "He has stepped back, so log in now",
+              "outcome": "partly",
+              "tip": "From one step back, he could still read your screen. Turn it away too."
+            },
+            {
+              "id": "turn-screen",
+              "label": "Turn the laptop away from him, then log in",
+              "say": "(You turn the laptop so only you can see it.)",
+              "outcome": "safe"
+            },
+            {
+              "id": "hurry-now",
+              "label": "Log in quickly before he comes back",
+              "say": "(You type quickly. He leans in again.)",
+              "feedbackVoice": "DAN_06",
+              "outcome": "unsafe",
+              "consequenceId": "watched",
+              "tip": "Hurrying is what he wants. Block his view first."
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "watched": {
+          "title": "What Daniel saw",
+          "beats": [
+            {
+              "action": "danielsView",
+              "ms": 3000,
+              "caption": "From where he stood, Daniel saw every key you pressed.",
+              "value": "nexora@2026",
+              "detail": "intern"
+            },
+            {
+              "action": "danielLeaves",
+              "ms": 3000,
+              "caption": "He walks out of the pantry with your password."
+            },
+            {
+              "action": "newSignIn",
+              "ms": 2500,
+              "caption": "Later, someone signs in as you from another desk.",
+              "value": "New sign-in to your account from another device.",
+              "detail": "Today, 1:07 pm · Desk 4-12, Finance"
+            }
+          ],
+          "message": "Your password is no longer only yours."
+        }
+      },
+      "debrief": {
+        "lesson": "Check behind you, block the view, and lock your screen (Windows + L) when you step away."
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "He is standing where he can see your screen and keys",
+          "flag": "shoulder-behind"
+        },
+        {
+          "id": "e2",
+          "text": "He says he is from Finance"
+        },
+        {
+          "id": "e3",
+          "text": "He pushes you to type while he watches",
+          "flag": "shoulder-interest"
+        },
+        {
+          "id": "e4",
+          "text": "He is in the pantry at lunchtime"
+        },
+        {
+          "id": "e5",
+          "text": "He keeps chatting while you log in",
+          "flag": "shoulder-smalltalk"
+        },
+        {
+          "id": "e6",
+          "text": "He asked you for the door code"
+        },
+        {
+          "id": "e7",
+          "text": "You have never met him, and no one introduced him",
+          "flag": "shoulder-stranger"
+        },
+        {
+          "id": "e8",
+          "text": "He told you he is from IT"
+        }
+      ]
+    }
+  ]
+}

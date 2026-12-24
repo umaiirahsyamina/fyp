@@ -1,0 +1,249 @@
+{
+  "_readme": [
+    "Voice ID: speaker, audio file (in public/assets/audio/voice/) and subtitle.",
+    "The PA_, IT_ and SEC_ lines are announcements: the game plays one when an announcement in text.json or scenarios.json has the same words as its subtitle.",
+    "The voices were made with Kokoro, an open text-to-speech model (Apache-2.0). The recordings used before are in assets-source/voice-original/; copy them back over public/assets/audio/voice/ to use them again."
+  ],
+  "lines": {
+    "AIN_01": {
+      "speaker": "Aina",
+      "file": "AIN_01.mp3",
+      "subtitle": "Hey, settling in okay? Sorry, I have to run, my kid's school event."
+    },
+    "AIN_02": {
+      "speaker": "Aina",
+      "file": "AIN_02.mp3",
+      "subtitle": "IT is running a security drill tonight. If anything gets locked, just follow the instructions on screen."
+    },
+    "AIN_03": {
+      "speaker": "Aina",
+      "file": "AIN_03.mp3",
+      "subtitle": "And if something looks weird, report it to IT. That's what they're there for. See you tomorrow!"
+    },
+    "AIN_04": {
+      "speaker": "Aina",
+      "file": "AIN_04.mp3",
+      "subtitle": "Heard you handled the drill really well. Not bad for day one!"
+    },
+    "AIN_05": {
+      "speaker": "Aina",
+      "file": "AIN_05.mp3",
+      "subtitle": "You made it out. A couple of things got through, but that's what drills are for. Let's go through them tomorrow."
+    },
+    "AIN_06": {
+      "speaker": "Aina",
+      "file": "AIN_06.mp3",
+      "subtitle": "Rough first day, huh? Don't worry, everyone gets caught by something. We'll go through it together tomorrow."
+    },
+    "RAH_01": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_01.mp3",
+      "subtitle": "Hello, this is Inspector Rahman from Bukit Aman, Commercial Crime Investigation Department."
+    },
+    "RAH_02": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_02.mp3",
+      "subtitle": "Your IC number has been linked to a money-laundering case. A warrant for your arrest will be issued tonight."
+    },
+    "RAH_03": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_03.mp3",
+      "subtitle": "Then you must cooperate fully. If you are innocent, you have nothing to worry about."
+    },
+    "RAH_04": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_04.mp3",
+      "subtitle": "No. If you hang up, the warrant goes through immediately. This call is being recorded."
+    },
+    "RAH_05": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_05.mp3",
+      "subtitle": "This case is confidential. Do not tell anyone, not your family, not your colleagues. Understand?"
+    },
+    "RAH_06": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_06.mp3",
+      "subtitle": "I'm transferring you now to a Bank Negara officer. He will help protect your money."
+    },
+    "RAH_07": {
+      "speaker": "Inspector Rahman",
+      "file": "RAH_07.mp3",
+      "subtitle": "Why did you hang up? This is very serious, you know."
+    },
+    "BNK_01": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_01.mp3",
+      "subtitle": "Good evening, I'm Faizal from Bank Negara's security unit. Don't worry, I'm here to help you."
+    },
+    "BNK_02": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_02.mp3",
+      "subtitle": "To protect your savings, we'll move them to a safe government account while the investigation is ongoing."
+    },
+    "BNK_03": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_03.mp3",
+      "subtitle": "First, please confirm your full IC number for me."
+    },
+    "BNK_04": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_04.mp3",
+      "subtitle": "I've just sent a TAC to your phone. Read it to me so I can verify the transfer."
+    },
+    "BNK_05": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_05.mp3",
+      "subtitle": "The longer we wait, the more risk to your money. Quickly, please."
+    },
+    "BNK_06": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_06.mp3",
+      "subtitle": "Thank you. Your money is safe now."
+    },
+    "BNK_07": {
+      "speaker": "Encik Faizal",
+      "file": "BNK_07.mp3",
+      "subtitle": "Okay, but if anything happens to your money, that's your own responsibility."
+    },
+    "COU_01": {
+      "speaker": "Courier",
+      "file": "COU_01.mp3",
+      "subtitle": "Bro, sorry, sorry! Delivery for your manager, Aina."
+    },
+    "COU_02": {
+      "speaker": "Courier",
+      "file": "COU_02.mp3",
+      "subtitle": "I forgot my access card in the van. Can hold the door for me? Quick ya, boss is waiting."
+    },
+    "COU_03": {
+      "speaker": "Courier",
+      "file": "COU_03.mp3",
+      "subtitle": "Aiyo, it's in the van also. Just two minutes only, I put the boxes and go."
+    },
+    "COU_04": {
+      "speaker": "Courier",
+      "file": "COU_04.mp3",
+      "subtitle": "Come on, my hands full lah. You want me to carry all this back down?"
+    },
+    "COU_05": {
+      "speaker": "Courier",
+      "file": "COU_05.mp3",
+      "subtitle": "Okay, okay, no need to call anyone. I'll go to reception."
+    },
+    "COU_06": {
+      "speaker": "Courier",
+      "file": "COU_06.mp3",
+      "subtitle": "Thanks ah, you're a lifesaver!"
+    },
+    "COU_07": {
+      "speaker": "Courier",
+      "file": "COU_07.mp3",
+      "subtitle": "Eh... never mind lah."
+    },
+    "DAN_01": {
+      "speaker": "Daniel",
+      "file": "DAN_01.mp3",
+      "subtitle": "Wah, you're the new intern? I'm Daniel, from Finance. Still stuck here also ah?"
+    },
+    "DAN_02": {
+      "speaker": "Daniel",
+      "file": "DAN_02.mp3",
+      "subtitle": "Crazy drill, right? Every year they do this."
+    },
+    "DAN_03": {
+      "speaker": "Daniel",
+      "file": "DAN_03.mp3",
+      "subtitle": "Go on, type lah. Faster you finish, faster we can all go home."
+    },
+    "DAN_04": {
+      "speaker": "Daniel",
+      "file": "DAN_04.mp3",
+      "subtitle": "Oh, sorry, sorry. Old habit."
+    },
+    "DAN_05": {
+      "speaker": "Daniel",
+      "file": "DAN_05.mp3",
+      "subtitle": "Haha, so serious ah."
+    },
+    "DAN_06": {
+      "speaker": "Daniel",
+      "file": "DAN_06.mp3",
+      "subtitle": "Okay, I'm off. Good luck ya!"
+    },
+    "PA_LOCKDOWN": {
+      "speaker": "PA",
+      "file": "PA_LOCKDOWN.mp3",
+      "subtitle": "Security lockdown in effect. A breach is suspected. Staff must pass three security checks to release the exit code."
+    },
+    "PA_TWO_MINUTES": {
+      "speaker": "PA",
+      "file": "PA_TWO_MINUTES.mp3",
+      "subtitle": "Two minutes remaining"
+    },
+    "PA_ONE_MINUTE": {
+      "speaker": "PA",
+      "file": "PA_ONE_MINUTE.mp3",
+      "subtitle": "One minute. Finish your checks now."
+    },
+    "PA_LIFTED": {
+      "speaker": "PA",
+      "file": "PA_LIFTED.mp3",
+      "subtitle": "Lockdown lifted."
+    },
+    "PA_FAILED": {
+      "speaker": "PA",
+      "file": "PA_FAILED.mp3",
+      "subtitle": "Lockdown failed."
+    },
+    "PA_DAY2": {
+      "speaker": "PA",
+      "file": "PA_DAY2.mp3",
+      "subtitle": "Follow-up security drill in effect. The pantry door is locked. Staff must pass three security checks to release the door code."
+    },
+    "PA_DAY2_PHONES": {
+      "speaker": "PA",
+      "file": "PA_DAY2_PHONES.mp3",
+      "subtitle": "IT reminder: attackers are targeting staff phones today."
+    },
+    "PA_DREAD_1": {
+      "speaker": "PA",
+      "file": "PA_DREAD_1.mp3",
+      "subtitle": "Warning. Someone has signed in to a staff account from outside the building."
+    },
+    "PA_DREAD_2": {
+      "speaker": "PA",
+      "file": "PA_DREAD_2.mp3",
+      "subtitle": "Warning. An unknown badge was used on this floor."
+    },
+    "PA_DREAD_3": {
+      "speaker": "PA",
+      "file": "PA_DREAD_3.mp3",
+      "subtitle": "Warning. Two more staff accounts have been taken over."
+    },
+    "PA_DREAD_4": {
+      "speaker": "PA",
+      "file": "PA_DREAD_4.mp3",
+      "subtitle": "Warning. The attacker is still active. Trust no one without checking."
+    },
+    "SEC_EXIT": {
+      "speaker": "Security radio",
+      "file": "SEC_EXIT.mp3",
+      "subtitle": "Thanks, all of today's checks are done. Enter the exit code on the keypad by the exit door."
+    },
+    "IT_EXIT": {
+      "speaker": "IT",
+      "file": "IT_EXIT.mp3",
+      "subtitle": "Thanks, all of today's checks are done. Enter the door code on the keypad by the pantry door."
+    },
+    "IT_CLUE_USB": {
+      "speaker": "IT broadcast",
+      "file": "IT_CLUE_USB.mp3",
+      "subtitle": "All staff: attackers may also leave things around the office tonight."
+    },
+    "IT_THANKS_USB": {
+      "speaker": "IT Helpdesk",
+      "file": "IT_THANKS_USB.mp3",
+      "subtitle": "Thanks for reporting. Attackers may also leave things around the office tonight."
+    }
+  }
+}

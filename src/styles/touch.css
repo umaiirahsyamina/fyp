@@ -1,0 +1,115 @@
+/* Phones and tablets: larger targets, a walking stick, and screens that fit upright or sideways. */
+.thumbstick, .touch-buttons { display: none; }
+.touch { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.touch button, .touch .answer, .touch label { touch-action: manipulation; }
+.touch .thumbstick:not([hidden]) { display: block; position: fixed; z-index: 11; width: 112px; height: 112px; margin: -56px; border-radius: 50%; border: 2px solid #ffffff66; background: #0f141966; pointer-events: none; }
+.thumbstick i { position: absolute; left: 32px; top: 32px; width: 48px; height: 48px; border-radius: 50%; background: #ffffffcc; }
+.touch .touch-buttons { display: flex; gap: 6px; position: absolute; right: 8px; top: 8px; }
+.touch .touch-buttons button { width: 44px; min-height: 44px; padding: 0; background: #10171dde; }
+.touch .prompt { pointer-events: auto; padding: 14px 18px; font-size: 17px; }
+.touch .controls, .touch .hint kbd, .touch .choice kbd, .touch .inspect kbd { display: none; }
+.touch .click-to-look { display: none; }
+.touch .hud-box { padding: 6px 10px; border-radius: 9px; }
+.touch #hud small { font-size: 11px; }
+.touch .status { top: 8px; left: 8px; gap: 12px; }
+.touch .timer { font-size: 22px; }
+.touch .slots:not(.large) { gap: 4px; margin-top: 2px; }
+.touch .slots:not(.large) span { width: 23px; height: 25px; font-size: 15px; border-radius: 5px; }
+.touch .breach { top: 8px; right: 110px; gap: 12px; }
+.touch .bars span { width: 20px; height: 12px; }
+.touch .breach strong { font-size: 19px; }
+.touch .objective { top: 66px; left: 8px; width: 210px; }
+.touch .objective p { font-size: 14px; }
+.touch .hint { top: 60px; right: 8px; bottom: auto !important; height: max-content; padding: 8px 12px; font-size: 14px; min-height: 44px; }
+.touch .notice { top: 112px; font-size: 15px; width: max-content; max-width: calc(100vw - 24px); }
+.touch .banner { top: 118px; padding: 8px 10px 8px 14px; font-size: 15px; width: calc(100vw - 16px); max-width: 520px; line-height: 1.35; }
+.touch #subtitles { font-size: 17px; bottom: 26px; width: max-content; max-width: calc(100vw - 20px); }
+.touch .side { padding: 10px; gap: 10px; }
+.touch .flags { grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
+.touch .flags h3 { font-size: 14px; }
+.touch .flags .inspect-help { grid-column: 1 / -1; }
+.touch .flags ul { display: none; }
+.touch .side .choice { min-height: 46px; padding: 9px 12px; font-size: 15px; }
+/* What a person says is already written in these screens. */
+.touch:has(.scenario.dialogue) #subtitles, .touch:has(.scenario.call) #subtitles, .touch:has(.scenario.login) #subtitles { display: none; }
+.touch .mail { padding: 14px 16px; font-size: 16px; gap: 12px; }
+.touch .mail h2 { font-size: 19px; }
+.touch .link-preview { position: static; overflow-wrap: anywhere; }
+.touch .mail-tools { padding: 6px 10px; }
+.touch .panel { padding: 18px 16px; gap: 14px; }
+.touch .panel h1 { font-size: 26px; }
+.touch .layer { padding: 10px; }
+.touch .caption { margin: 0 12px 74px; font-size: 18px; padding: 10px 16px; }
+.touch .skip { right: 14px; bottom: 14px; }
+.touch .keyboard kbd { width: 27px; height: 32px; font-size: 14px; }
+.touch .keyboard { padding: 10px; bottom: 2%; }
+.touch .tooltip { max-width: calc(100vw - 32px); }
+
+/* The status row stays clear of the screens under it, and the hint button shows only where it works. */
+.touch:has(.panel.evidence, .panel.debrief, .panel.keypad, .panel.pause) .hint, .touch:has(.banner:not([hidden])) :is(.hint, .objective) { display: none; }
+.touch:has(#hud:not([hidden])) .layer:has(> .panel) { padding-top: 70px; }
+.touch .quiz header { flex-wrap: wrap; gap: 4px 16px; }
+.touch .banner { top: 70px; }
+
+/* held upright */
+@media (max-width: 760px) and (orientation: portrait) {
+  .touch .breach > div:last-child { display: none; }
+  .touch .layer:has(> .scenario) { padding: 112px 6px 6px; }
+  .touch:has(.banner:not([hidden])) .layer:has(> .scenario) { padding-top: 142px; }
+  .touch .scenario, .touch .scenario.chat, .touch .scenario.call, .touch .scenario.dialogue { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; height: 100%; max-height: none; }
+  .touch .layer:has(> .scenario.dialogue) { padding-top: 34dvh; }
+  .touch .side { max-height: 46dvh; }
+  .touch .device.email .device-body { grid-template: 40px auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .touch .app-bar { padding: 0 12px; }
+  .touch .app-bar span { font-size: 12px; }
+  .touch .mail-list { flex-direction: row; padding: 6px; }
+  .touch .mail-list h3 { display: none; }
+  .touch .mail-row { flex: 0 0 158px; padding: 6px 9px; background: #dbe4e9; }
+  .touch .device.chat, .touch .device.call { border-width: 5px; border-radius: 20px; }
+  .touch .device.item dl { grid-template-columns: 1fr; }
+  .touch .device.item dl div { padding: 6px; }
+  .touch .device.item .device-body { gap: 12px; padding: 14px; }
+  .touch .usb-art { zoom: 0.62; }
+  .touch .dropbox-art { zoom: 0.7; }
+  .touch .title { padding: 24px; }
+  .touch .layer:has(> .title) { background: linear-gradient(0deg, #0b1014f7 0, #0b1014d9 70%, #0b101488 100%); place-items: safe end start; }
+  .touch .chip { font-size: 12px; padding: 5px 7px; }
+  .touch .node { padding: 8px; font-size: 11px; }
+  .touch .people-grid { grid-template-columns: repeat(8, 34px); gap: 6px; }
+  .touch .files { grid-template-columns: repeat(2, 150px); gap: 10px; }
+  .touch .cctv-text { font-size: 13px; left: 14px; right: 14px; flex-wrap: wrap; gap: 6px 14px; }
+  .touch .file-name { font-size: 18px; }
+  .touch .device.login .device-body { padding: 10px; gap: 10px; }
+  .touch form.login { padding: 12px 14px; gap: 8px; }
+}
+
+/* held sideways */
+@media (max-height: 520px) and (orientation: landscape) {
+  .touch .hint { top: 8px; right: 262px; }
+  .touch .notice { top: 60px; }
+  .touch .banner { max-width: none; }
+  .touch .layer:has(> .scenario) { padding: 68px 6px 6px; }
+  .touch .layer:has(> .scenario.dialogue) { padding: 68px 6px 6px; }
+  .touch:has(.banner:not([hidden])) .layer:has(> .scenario) { padding-top: 128px; }
+  .touch .scenario, .touch .scenario.dialogue { grid-template-columns: minmax(0, 1fr) 300px; height: 100%; gap: 6px; }
+  .touch .scenario.dialogue { height: 72%; }
+  .touch .scenario.chat, .touch .scenario.call { grid-template-columns: minmax(0, 420px) 320px; }
+  .touch .device.email .device-body { grid-template: 32px minmax(0, 1fr) / 180px minmax(0, 1fr); }
+  .touch .mail-row { padding: 6px 8px; }
+  .touch .device.chat, .touch .device.call { border-width: 5px; border-radius: 18px; }
+  .touch .device.call .device-body { padding: 8px 12px; gap: 4px; }
+  .touch .caller { width: 44px; height: 44px; }
+  .touch .usb-art, .touch .dropbox-art { zoom: 0.5; }
+  .touch .device.item .device-body { gap: 8px; padding: 10px; }
+  .touch .device.login .device-body { grid-template: minmax(0, 1fr) / 1fr 1fr; padding: 10px; gap: 10px; }
+  .touch form.login { padding: 10px 14px; gap: 5px; align-content: start; overflow: auto; }
+  .touch .title { padding: 14px 24px; gap: 8px; }
+  .touch .title h1 { font-size: 34px; }
+  .touch .title .keys-list { display: none; }
+  .touch .consequence > h2 { padding: 10px 16px; }
+  .touch .caption { margin-bottom: 14px; margin-inline: 90px; min-height: 0; }
+  .touch .panel.keypad { width: 560px; grid-template-columns: 1fr 250px; align-items: center; }
+  .touch .keypad .keys { grid-column: 2; grid-row: 1 / span 4; }
+  .touch .keys button { min-height: 50px; }
+  .touch .big-number, .touch .huge { font-size: 60px; }
+}

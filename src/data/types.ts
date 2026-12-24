@@ -1,0 +1,77 @@
+/** types.ts: the shape of the content files, plus the loaded content itself. */
+import type { Outcome } from "../core/rules";
+import quizFile from "./quiz.json";
+import scenarioFile from "./scenarios.json";
+import surveyFile from "./survey.json";
+import textFile from "./text.json";
+import voiceFile from "./voice.json";
+
+export interface Option {
+  id: string;
+  label: string;
+  control?: string;
+  target?: string;
+  next?: string;
+  outcome?: Outcome;
+  tip?: string;
+  say?: string;
+  feedbackVoice?: string;
+  consequenceId?: string;
+  report?: string;
+  /** Seconds lost for a false alarm, and the message that goes with it. */
+  penalty?: number;
+  notice?: string;
+}
+/** One statement in the evidence check. Without a flag it is untrue or proves nothing. */
+export interface Evidence { id: string; text: string; flag?: string }
+export interface ChatMessage { id: string; from: string; text: string; kind?: string }
+export interface StoryNode {
+  view?: string;
+  prompt?: string;
+  waitMs?: number;
+  autoNext?: string;
+  speakerLines?: string[];
+  messages?: ChatMessage[];
+  idle?: { afterMs: number; voice: string };
+  options: Option[];
+}
+export interface RedFlag { id: string; text: string; anchor: string | string[] }
+export interface Beat { action: string; ms: number; caption: string; value?: string; detail?: string }
+export interface Consequence { title: string; beats: Beat[]; message: string }
+export interface Clue { speaker?: string; text: string; ifReported?: { speaker: string; text: string } }
+export interface Scenario {
+  id: string;
+  title: string;
+  day: number;
+  order: number;
+  digit: number;
+  badge: string;
+  locationObjectId: string;
+  objectiveText: string;
+  redFlags: RedFlag[];
+  evidence: Evidence[];
+  overlay: string;
+  startNode: string;
+  activation?: { notice: string };
+  // Each overlay reads its own content; see src/scenarios/screens.ts.
+  content: any;
+  nodes: Record<string, StoryNode>;
+  consequences: Record<string, Consequence>;
+  clue?: Clue | null;
+  debrief: { lesson: string; card?: string };
+}
+export interface QuizItem { id: string; attack: string; question: string; options: string[]; answer: number }
+export interface QuizForm { title: string; intro: string; items: QuizItem[] }
+
+export const scenarios = scenarioFile.scenarios as unknown as Scenario[];
+export const dayInfo = scenarioFile.days;
+export const quizForms = quizFile.forms as unknown as Record<"A" | "B", QuizForm>;
+export const survey = surveyFile;
+export const text = textFile;
+export const voices = voiceFile.lines as Record<string, { speaker: string; file: string; subtitle: string }>;
+
+export const anchorsOf = (flag: RedFlag): string[] => [flag.anchor].flat();
+
+/** Fills {name} places in a text: fill("Day {day}", { day: 1 }) gives "Day 1". */
+export const fill = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));

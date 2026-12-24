@@ -1,0 +1,67 @@
+/** hud.ts: everything shown over the 3D view while playing. */
+import { fill, text } from "../data/types";
+import { RULES, formatTime, type Day } from "../core/rules";
+import { $, h, icon } from "./dom";
+
+const t = text.hud;
+const el = {
+  timer: h("div.timer"), code: h("div.slots"), breach: h("div.bars"), xp: h("strong"),
+  objectiveTop: h("small"), objective: h("p"), hint: h("button.hint", { id: "hint-button" }),
+  prompt: h("div.prompt", { hidden: true }), cross: h("div.cross"), notice: h("div.notice", { role: "status" }), banner: h("div.banner", { hidden: true }),
+  clickToLook: h("div.click-to-look", { hidden: true }, h("b", null, text.world.clickToLook), text.world.clickToLookHint),
+};
+const status = h("section.hud-box.status", { id: "hud-status" }, h("div", null, h("small", null, t.timerLabel), el.timer), h("div", null, h("small", null, t.exitCodeLabel), el.code));
+const objective = h("section.hud-box.objective", { id: "hud-objective" }, el.objectiveTop, el.objective);
+const right = h("section.hud-box.breach", { id: "hud-breach" }, h("div", null, h("small", null, t.breachLabel), el.breach), h("div", null, h("small", null, t.xpLabel), el.xp));
+
+export const hud = {
+  onHint: () => {},
+  onUse: () => {},
+  build(): void {
+    $("hud").append(status, objective, right, el.hint, h("div.controls", null, t.controls), el.cross, el.prompt, el.notice, el.banner, el.clickToLook);
+    el.cross.append(icon("hand", 26));
+    el.hint.onclick = () => hud.onHint();
+    el.prompt.addEventListener("click", () => hud.onUse());
+    hud.show(false);
+  },
+  show(on: boolean): void { $("hud").hidden = !on; },
+  /** Draws the numbers. xpBefore = XP from earlier days. */
+  update(day: Day, xpBefore: number): void {
+    const time = formatTime(day.timeLeft);
+    if (el.timer.textContent !== time) el.timer.textContent = time;
+    el.timer.classList.toggle("low", day.timeLeft < RULES.redUnderSeconds);
+    const code = day.code.map((_, i) => day.digits[i] ?? "").join(",");
+    if (el.code.dataset.code !== code) {
+      el.code.dataset.code = code;
+      el.code.replaceChildren(...day.code.map((_, i) => h(day.digits[i] === undefined ? "span" : "span.earned", null, String(day.digits[i] ?? ""))));
+    }
+    el.breach.replaceChildren(...Array.from({ length: RULES.breachSlots }, (_, i) => h(i < day.breaches ? "span.full" : "span")));
+    el.breach.setAttribute("aria-label", `${day.breaches} / ${RULES.breachSlots}`);
+    el.xp.textContent = String(xpBefore + day.xp);
+    const label = fill(t.hintButton, { n: day.hints, cost: RULES.hintCost });
+    if (el.hint.dataset.label !== label) { el.hint.dataset.label = label; el.hint.replaceChildren(h("kbd", null, t.hintKey), label); }
+    el.hint.disabled = day.hints === 0;
+  },
+  objective(top: string, line: string): void { el.objectiveTop.textContent = top; el.objective.textContent = line; },
+  pulse(on: boolean): void { objective.classList.toggle("pulse", on); },
+  flash(): void { objective.classList.remove("flash"); void objective.offsetWidth; objective.classList.add("flash"); },
+  notice(message: string, ms = 3200): void {
+    el.notice.textContent = message;
+    el.notice.classList.add("on");
+    clearTimeout(noticeTimer);
+    noticeTimer = window.setTimeout(() => el.notice.classList.remove("on"), ms);
+  },
+  prompt(label: string | null, at?: [number, number]): void {
+    el.prompt.hidden = !label;
+    el.cross.classList.toggle("on", !!label);
+    if (!label) return;
+    if (el.prompt.dataset.label !== label) { el.prompt.dataset.label = label; el.prompt.replaceChildren(h("kbd", null, text.world.interactKey), label); }
+    const x = Math.max(10, Math.min(innerWidth - el.prompt.offsetWidth - 12, at![0] + 34)), y = Math.min(innerHeight - 90, Math.max(20, at![1] - 18));
+    el.prompt.style.transform = `translate(${x}px, ${y}px)`;
+  },
+  crosshair(on: boolean): void { el.cross.hidden = !on; },
+  banner(...content: (Node | string)[]): void { el.banner.hidden = content.length === 0; el.banner.replaceChildren(...content); },
+  clickToLook(on: boolean): void { el.clickToLook.hidden = !on; },
+  box(name: string): HTMLElement { return name === "hint" ? el.hint : $(`hud-${name}`); },
+};
+let noticeTimer = 0;

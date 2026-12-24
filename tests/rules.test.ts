@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { Clock, Interrupt } from "../src/core/clock";
+import { Day, RULES, bonusBadges, finishDay, isValidName, overallEnding, rankBoard, reward } from "../src/core/rules";
+import { levelOf } from "../src/core/tension";
+import { anchorsOf, quizForms, scenarios, voices, type Outcome, type Scenario } from "./content";
+
+const day = (n = 1) => new Day(n, [4, 9, 3]);
+
+describe("scoring", () => {
+  it.each([
+    ["safe", false, 100, true], ["partly", false, 50, false],
+    ["safe", true, 50, false], ["partly", true, 25, false], ["unsafe", false, 0, false],
+  ] as [Outcome, boolean, number, boolean][])("%s (retry %s) earns %i XP", (outcome, retry, xp, badge) => {
+    expect(reward(outcome, retry)).toMatchObject({ xp, badge });
+  });
+  it("gives less XP and no badge when the evidence was wrong", () => {
+    expect(reward("safe", false, false)).toEqual({ xp: 75, badge: false, digit: true });
+    expect(reward("safe", true, false).xp).toBe(50);
+  });
+  it("adds up to 600 XP for six safe answers", () => expect(6 * reward("safe", false).xp).toBe(RULES.maxXp));
+});
+
+describe("a day", () => {
+  it("fails at the second breach and takes 60 s for each", () => {
+    const d = day();
+    d.breach("phishing");
+    expect([d.timeLeft, d.failed]).toEqual([420, null]);
+    d.breach("phishing");
+    expect([d.timeLeft, d.failed, d.breached]).toEqual([360, "breaches", ["phishing"]]);
+  });
+  it("fails when the time is up", () => {
+    const d = day();
+    expect(d.tick(479)).toBe(false);
+    expect(d.tick(5)).toBe(true);
+    expect(d.failed).toBe("timeout");
+  });
+  it("gives one hint for 30 s", () => {
+    const d = day();
+    expect([d.useHint(), d.useHint(), d.timeLeft]).toEqual([true, false, 450]);
+  });
+  it("accepts only the right code", () => expect([day().isCode("493"), day().isCode("439")]).toEqual([true, false]));
+});
+
+describe("endings", () => {
+  const clean = () => finishDay(day());
+  const breached = () => { const d = day(); d.breach("x"); return finishDay(d); };
+  const failed = () => { const d = day(); d.tick(480); return finishDay(d); };
+  it("ranks both days together", () => {
+    expect(overallEnding([clean(), clean()])).toBe("clean");
+    expect(overallEnding([clean(), breached()])).toBe("escaped");
+    expect(overallEnding([failed(), clean()])).toBe("failed");
+  });
+  it("gives the bonus badges", () => {
+    expect(bonusBadges([clean(), clean()], 6)).toEqual(["Clean Escape", "Speed Escaper", "Reporter"]);
+    const slow = day(); slow.tick(300);
+    expect(bonusBadges([clean(), finishDay(slow)], 5)).toEqual(["Clean Escape"]);
+    expect(bonusBadges([failed(), clean()], 0)).toEqual([]);
+  });
+  it("ranks the leaderboard by XP, then time", () => {
+    const rows = [{ nickname: "a", xp: 500, timeUsed: 300 }, { nickname: "b", xp: 600, timeUsed: 900 }, { nickname: "c", xp: 500, timeUsed: 200 }];
+    expect(rankBoard(rows).map((r) => r.nickname)).toEqual(["b", "c", "a"]);
+  });
+});
+
+describe("names", () => {
+  it.each(["Nur Aisyah", "Siti-Hajar", "Tan A/L Raj"])("accepts %s", (n) => expect(isValidName(n)).toBe(true));
+  it.each(["", "A", "1abc", "a@b.com", "x".repeat(41)])("rejects %s", (n) => expect(isValidName(n)).toBe(false));
+});
+
+describe("the game clock", () => {
+  it("freezes while paused and stops everything on cancel", async () => {
+    const c = new Clock();
+    let done = false;
+    const wait = c.wait(100).then(() => (done = true));
+    c.paused = true; c.tick(500); await Promise.resolve();
+    expect(done).toBe(false);
+    c.paused = false; c.tick(100); await wait;
+    expect(done).toBe(true);
+    const choice = c.task(() => {});
+    c.cancel(new Interrupt("dayOver"));
+    await expect(choice).rejects.toBeInstanceOf(Interrupt);
+  });
+});
+
+/** Walks every route through a scenario's decision tree. */
+function routes(s: Scenario, nodeId = s.startNode, seen: string[] = []): { path: string[]; outcome: Outcome }[] {
+  if (seen.includes(nodeId)) return [];
+  const node = s.nodes[nodeId]!;
+  const here = [...seen, nodeId];
+  if (node.autoNext) return routes(s, node.autoNext, here);
+  return node.options.flatMap((o) =>
+    o.outcome ? [{ path: [...here, o.id], outcome: o.outcome }] : o.next === "@back" ? [] : routes(s, o.next!, here));
+}
+
+describe("scenario content", () => {
+  it("has three scenarios per day, codes 493 and 716", () => {
+    const code = (d: number) => scenarios.filter((s) => s.day === d).sort((a, b) => a.order - b.order).map((s) => s.digit).join("");
+    expect([code(1), code(2)]).toEqual(["493", "716"]);
+  });
+  it.each(scenarios.map((s) => [s.id, s] as const))("%s: every route ends, all three outcomes exist", (_id, s) => {
+    const all = routes(s);
+    expect(new Set(all.map((r) => r.outcome))).toEqual(new Set(["safe", "partly", "unsafe"]));
+    for (const node of Object.values(s.nodes)) {
+      for (const id of [...(node.speakerLines ?? []), ...node.options.map((o) => o.feedbackVoice).filter(Boolean)]) expect(voices[id!]).toBeDefined();
+      for (const o of node.options) {
+        if (o.next && o.next !== "@back") expect(s.nodes[o.next]).toBeDefined();
+        if (o.outcome === "unsafe") expect(s.consequences[o.consequenceId!]).toBeDefined();
+      }
+    }
+    for (const c of Object.values(s.consequences)) {
+      const total = c.beats.reduce((sum, b) => sum + b.ms, 0);
+      expect(total).toBeGreaterThanOrEqual(6000);
+      expect(total).toBeLessThanOrEqual(10000);
+    }
+    expect(s.redFlags.every((f) => anchorsOf(f).length > 0)).toBe(true);
+  });
+  it.each(scenarios.map((s) => [s.id, s] as const))("%s: the evidence check is fair", (_id, s) => {
+    const real = s.evidence.filter((e) => e.flag), ids = s.redFlags.map((f) => f.id);
+    expect(real.every((e) => ids.includes(e.flag!))).toBe(true);
+    expect(real.length).toBeGreaterThanOrEqual(RULES.evidenceNeeded);
+    expect(s.evidence.length - real.length).toBeGreaterThanOrEqual(3);
+    // No choice screen may offer a safe answer without something tempting beside it.
+    for (const n of Object.values(s.nodes)) if (n.options.some((o) => o.outcome === "safe")) expect(n.options.length).toBeGreaterThan(1);
+  });
+  it("has 12 questions per quiz form, 2 per attack", () => {
+    for (const form of [quizForms.A, quizForms.B]) {
+      expect(form.items).toHaveLength(12);
+      for (const s of new Set(form.items.map((i) => i.attack))) expect(form.items.filter((i) => i.attack === s)).toHaveLength(2);
+      expect(form.items.every((i) => i.options[i.answer])).toBe(true);
+    }
+  });
+});
+
+describe("tension", () => {
+  const moment = { timeLeft: 1, secondsLeft: 480, breaches: 0, hesitating: 0, roaming: true, running: true };
+  it("rises with time, breaches and hesitation, and stops with the timer", () => {
+    const start = levelOf(moment);
+    expect(levelOf({ ...moment, timeLeft: 0.3 })).toBeGreaterThan(start);
+    expect(levelOf({ ...moment, breaches: 1 })).toBeGreaterThan(start);
+    expect(levelOf({ ...moment, hesitating: 25 })).toBeGreaterThan(start);
+    expect(levelOf({ ...moment, timeLeft: 0, breaches: 2, hesitating: 99 })).toBeLessThanOrEqual(1);
+    expect(levelOf({ ...moment, running: false })).toBe(0);
+  });
+});

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day One at Nexora</title>
+    <meta name="claude:search" content="A first-person 3D escape room about social engineering. The player is a new intern who walks around an office and a staff pantry, handles a phishing email, a dropped USB drive, a courier at a locked door, a job scam chat, a fake police call and someone watching the screen, and earns the digits of an exit code. Dark interface with amber accents, red emergency lighting, keyboard and mouse, or touch on a phone. A serious game, security awareness training simulation." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <style>
+      html { background: #0f1419; }
+      #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 20px; background: #0f1419; color: #e8ecef; font: 500 22px "Space Grotesk", system-ui, sans-serif; z-index: 50; }
+      #loading div { width: min(340px, 70vw); height: 6px; border-radius: 3px; background: #2c3640; overflow: hidden; }
+      #loading-bar { display: block; height: 100%; width: 0; background: #f2a93b; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view" aria-label="The office in 3D"></canvas>
+    <div id="hud" hidden></div>
+    <div id="dread"></div>
+    <div id="fade"></div>
+    <div id="stage"></div>
+    <div id="progress"></div>
+    <div id="subtitles" role="status" hidden></div>
+    <div id="menu"></div>
+    <div id="loading" role="status">Loading Nexora HQ…<div><i id="loading-bar"></i></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Play the game", "type": "npm", "script": "dev", "isBackground": true, "problemMatcher": [] },
+    { "label": "Run the tests", "type": "npm", "script": "test", "problemMatcher": [] }
+  ]
+}
