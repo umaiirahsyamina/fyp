@@ -2,7 +2,7 @@
 import { leaderboard, sessionEvents, track, type Board } from "../core/analytics";
 import { say } from "../core/audio";
 import { background, clock } from "../core/clock";
-import { cleanNickname, formatTime, isValidName, isValidNickname, overallEnding, type DayResult } from "../core/rules";
+import { cleanNickname, formatTime, isValidName, isValidNickname, overallEnding, RULES, type DayResult } from "../core/rules";
 import type { QuizAnswer, QuizResult } from "../core/results";
 import { fill, quizForms, scenarios, survey, text, dayInfo } from "../data/types";
 import type { Run } from "../game";
@@ -48,7 +48,7 @@ export async function title(): Promise<void> {
 }
 
 // ----------------------------------------------------------------------- quiz
-/** 12 questions, one at a time. Returns the score and the answers. */
+/** The questions, one at a time. Returns the score and the answers. */
 export async function quiz(form: "A" | "B"): Promise<QuizResult> {
   const f = quizForms[form], t = text.quiz, answers: QuizAnswer[] = [];
   for (const [i, item] of f.items.entries()) {
@@ -98,7 +98,7 @@ export async function ending(run: Run, replay: boolean): Promise<void> {
   const missed = reached.flatMap((s) => s.redFlags.filter((f) => !run.flagsFound.get(s.id)!.has(f.id)).map((f) => ({ title: s.title, line: f.text })));
   const voicemail = () => background(say(t.voicemailIds[rank]));
   const showing = ask<void>((done) => h("section.panel.ending", { className: `panel ending ${rank}` }, h("h1", null, text.endings[rank]), h("p", null, summary),
-    facts([t.timeUsed, formatTime(run.timeUsed)], [t.xp, `${run.xp} / 600`], [t.breaches, String(run.breaches)]),
+    facts([t.timeUsed, formatTime(run.timeUsed)], [t.xp, `${run.xp} / ${RULES.maxXp}`], [t.breaches, String(run.breaches)]),
     h("h2", null, t.daysTitle), h("ul.day-lines", null, ...run.days.map((d) => h("li", null, fill(t.dayLine, { day: d.day, title: dayInfo[d.day - 1]!.title, result: text.endings[d.ending], breaches: d.breaches, xp: d.xp, time: formatTime(d.timeUsed) })))),
     rank !== "clean" && breached.length > 0 && h("p.breached", null, h("b", null, `${t.breachedTitle}: `), attackNames(breached).join(", ")),
     rank === "failed" && h("details.missed-flags", { open: true }, h("summary", null, `${t.missedTitle} (${missed.length})`), h("p", null, h("b", null, `${t.reachedTitle}: `), reached.map((s) => s.title).join(", ")), missed.length ? h("ul", null, ...missed.map((m) => h("li", null, h("b", null, `${m.title}: `), m.line))) : h("p", null, t.noneMissed)),

@@ -18,7 +18,7 @@
     "title": "Participant information and consent",
     "paragraphs": [
       "[Placeholder information sheet] You are invited to take part in a study about a game that teaches people to recognise social engineering attacks. The study is part of a Final Year Project at Universiti Putra Malaysia.",
-      "[Placeholder] Taking part involves a short quiz, playing the game for about 20 minutes, a second short quiz and a feedback form. The whole session takes about 35 minutes.",
+      "[Placeholder] Taking part involves a short quiz, playing the game for about 25 minutes, a second short quiz and a feedback form. The whole session takes about 40 minutes.",
       "[Placeholder] The game is meant to feel tense. It has a countdown, alarms, sudden sounds, a heartbeat and flickering lights. You can turn these effects down under Pause, then Settings, or stop at any time.",
       "[Placeholder] Your name is recorded with your quiz answers, in-game choices and feedback, so the researcher can link them to you. No email address or other contact detail is collected.",
       "[Placeholder] Taking part is voluntary. You may stop at any time by closing this page, without giving a reason.",
@@ -36,10 +36,10 @@
   "title": {
     "eyebrow": "Nexora Sdn Bhd · Security awareness",
     "title": "Day One at Nexora",
-    "tagline": "Your first days as an intern. Day 1: at 5:00 pm the office locks down. Day 2: a lunch-break drill in the pantry. Pass three security checks each day to earn the code.",
+    "tagline": "Your first days as an intern. Day 1: at 5:00 pm the office locks down. Day 2: a lunch-break drill in the pantry. Pass every security check to earn the code.",
     "start": "Start security briefing",
     "howToPlay": "How to play",
-    "length": "About 35 minutes",
+    "length": "About 40 minutes",
     "subtitle": "A social engineering escape room",
     "stepsHeading": "How to escape",
     "steps": [
@@ -47,7 +47,7 @@
       "Handle it safely to earn one digit of the exit code",
       "Day 1: type the code at the office exit",
       "Day 2: type the code at the pantry door",
-      "Finish each day before its 8-minute timer runs out"
+      "Finish before the timer runs out: 10 minutes on Day 1, 8 on Day 2"
     ],
     "controlsHeading": "Quick controls",
     "controls": [
@@ -80,7 +80,7 @@
         "action": "Pause"
       }
     ],
-    "next": "Next: a short first-day security check of 12 questions.",
+    "next": "Next: a short first-day security check of 14 questions.",
     "footer": "Universiti Putra Malaysia · Final Year Project"
   },
   "howToPlay": {
@@ -88,7 +88,7 @@
     "sections": [
       {
         "heading": "Goal",
-        "body": "The game has two days with three attacks each. Each time you handle an attack, the system releases one digit of a 3-digit code. Day 1: type the code on the keypad by the office exit. Day 2: type it on the keypad by the pantry door."
+        "body": "The game has two days: four attacks on Day 1 and three on Day 2. Each time you handle an attack, the system releases one digit of that day's code. Day 1: type the code on the keypad by the office exit. Day 2: type it on the keypad by the pantry door."
       },
       {
         "heading": "Three outcomes",
@@ -100,7 +100,7 @@
       },
       {
         "heading": "Lockdown timer",
-        "body": "Each day you have 8:00. The timer stops while you read a debrief or pause the game. An unsafe choice costs 60 seconds. At 00:00 that day's lockdown fails."
+        "body": "You have 10:00 on Day 1 and 8:00 on Day 2. The timer stops while you read a debrief or pause the game. An unsafe choice costs 60 seconds. At 00:00 that day's lockdown fails."
       },
       {
         "heading": "Breach Meter",
@@ -160,12 +160,13 @@
       "secureDoor": "Authorised staff only. Tap your badge at the reader.",
       "printer": "Nothing in the tray.",
       "pantryDoor": "The pantry door is locked. The code goes in the keypad beside it.",
-      "smartphone": "No new messages."
+      "smartphone": "No new messages.",
+      "wallPhone": "A direct line to the security desk. Nothing to report right now."
     }
   },
   "pa": {
     "speaker": "PA",
-    "lockdown": "Security lockdown in effect. A breach is suspected. Staff must pass three security checks to release the exit code.",
+    "lockdown": "Security lockdown in effect. A breach is suspected. Staff must pass all security checks to release the exit code.",
     "threeMinutes": "Two minutes remaining",
     "lifted": "Lockdown lifted.",
     "day2Lockdown": "Follow-up security drill in effect. The pantry door is locked. Staff must pass three security checks to release the door code.",
@@ -190,7 +191,7 @@
     },
     "reporter": {
       "name": "Reporter",
-      "how": "Safe on the first try in all 6 checks"
+      "how": "Safe on the first try in all 7 checks"
     },
     "scenarioHow": "Safe on the first try, with the right evidence"
   },
@@ -249,7 +250,7 @@
   },
   "ending": {
     "summary": {
-      "clean": "Both days, all six checks passed with no breaches.",
+      "clean": "Both days, all seven checks passed with no breaches.",
       "escaped": "You got out on both days, but some attacks got through.",
       "failedBreaches": "On at least one day the Breach Meter filled up and IT took over the lockdown.",
       "failedTimeout": "On at least one day the timer reached 00:00 before the code was complete."
@@ -326,7 +327,7 @@
     "title": "Thank you for taking part",
     "body": "Your session is complete.",
     "scores": "Security check before: {pre} / {total} · Incident report after: {post} / {total}",
-    "habitsTitle": "Six habits to take with you",
+    "habitsTitle": "Seven habits to take with you",
     "habitsAttack": "Attack",
     "habitsHabit": "Habit",
     "habits": [
@@ -353,6 +354,10 @@
       {
         "attack": "Shoulder surfing",
         "habit": "Check behind you, block the view, lock your screen"
+      },
+      {
+        "attack": "Ransomware",
+        "habit": "Unplug from the network, call IT at once, never pay"
       }
     ],
     "scammed": "Scammed? Call your bank and NSRC 997 immediately.",
@@ -425,7 +430,7 @@
       {
         "target": "status",
         "title": "Lockdown timer and exit code",
-        "body": "You have 8:00 today. Each attack you handle releases one digit of today's 3-digit exit code."
+        "body": "You have 10:00 today. Each attack you handle releases one digit of today's 4-digit exit code."
       },
       {
         "target": "breach",
@@ -456,7 +461,7 @@
       "quit": "Day {day} ended"
     },
     "summary": {
-      "clean": "You passed all three checks with no breaches.",
+      "clean": "You passed every check with no breaches.",
       "escaped": "You released the code, but some attacks got through.",
       "failedBreaches": "The Breach Meter filled up, so IT took over the lockdown.",
       "failedTimeout": "The timer reached 00:00 before the code was complete."

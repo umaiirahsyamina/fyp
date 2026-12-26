@@ -94,13 +94,13 @@ export class Game {
     hud.update(this.day, this.run.xp);
     if (clock.paused) return;
     const roaming = this.waiting !== null && !overlayOpen();
-    updateTension(ms / 1000, { timeLeft: this.day.timeLeft / RULES.daySeconds, secondsLeft: this.day.timeLeft, breaches: this.day.breaches, hesitating: this.flags && overlayOpen() ? this.idle : 0, roaming, running: this.timing && this.holds === 0 }, $("dread"), () => this.world.flicker());
+    updateTension(ms / 1000, { timeLeft: this.day.timeLeft / this.day.seconds, secondsLeft: this.day.timeLeft, breaches: this.day.breaches, hesitating: this.flags && overlayOpen() ? this.idle : 0, roaming, running: this.timing && this.holds === 0 }, $("dread"), () => this.world.flicker());
     if (!this.timing || this.holds > 0) return;
     const over = this.day.tick(ms / 1000);
     const warnings = [[RULES.redUnderSeconds, text.pa.threeMinutes], [60, text.pa.oneMinute]] as const, due = warnings[this.warned];
     if (due && this.day.timeLeft <= due[0]) { this.warned++; background(announce(text.pa.speaker, due[1])); }
     // Bad news over the loudspeaker, twice a day, while the player is between checks.
-    else if (settings.tension === "full" && roaming && !speaking() && this.dread < 2 && this.day.timeLeft < RULES.daySeconds * (0.84 - 0.3 * this.dread)) {
+    else if (settings.tension === "full" && roaming && !speaking() && this.dread < 2 && this.day.timeLeft < this.day.seconds * (0.84 - 0.3 * this.dread)) {
       background(announce(text.pa.speaker, text.pa.dread[(this.day.day - 1) * 2 + this.dread]!));
       this.dread++;
     }
@@ -246,14 +246,14 @@ export class Game {
   }
 
   // -------------------------------------------------------------------- one day
-  /** Plays a day's three checks and its exit. `from` starts later (debug links). */
+  /** Plays a day's checks and its exit. `from` starts later (debug links). */
   async playDay(n: number, from?: string): Promise<DayResult> {
     const w = this.world;
     this.day = new Day(n, codeOf(n));
     this.warned = 0; this.dread = 0; this.holds = 0; this.idle = 0; this.timing = true; this.playing = true;
     hud.show(true);
     const today = scenarios.filter((s) => s.day === n).sort((a, b) => a.order - b.order);
-    const first = from === "exit" ? 3 : Math.max(0, today.findIndex((s) => s.id === from));
+    const first = from === "exit" ? today.length : Math.max(0, today.findIndex((s) => s.id === from));
     for (const s of today.slice(0, first)) this.day.digits.push(s.digit);
     try {
       for (const s of today.slice(first)) await runScenario(this, s);
@@ -284,7 +284,7 @@ export class Game {
     do {
       await this.use([pad]);
       w.mode = "still";
-      const right = await keypad(n === 1 ? k.doorTitle : k.title, (typed) => this.day.isCode(typed), { ready: fill(k.doorReady, { n: 3 }), wrong: k.wrong, clear: k.clear, enter: k.enter, leave: k.leave });
+      const right = await keypad(n === 1 ? k.doorTitle : k.title, this.day.code.length, (typed) => this.day.isCode(typed), { ready: fill(k.doorReady, { n: this.day.code.length }), wrong: k.wrong, clear: k.clear, enter: k.enter, leave: k.leave });
       w.mode = "walk";
       if (right) break;
     } while (true);
@@ -305,7 +305,7 @@ export class Game {
 
   /** Adds the bonus badges and records the end of the game. */
   finish(): void {
-    for (const b of bonusBadges(this.run.days, this.run.firstTrySafe)) this.run.badges.add(b);
+    for (const b of bonusBadges(this.run.days, this.run.firstTrySafe, scenarios.length)) this.run.badges.add(b);
     this.playing = false;
     track("game_end", { ending: overallEnding(this.run.days), timeUsed: this.run.timeUsed, xp: this.run.xp, badges: [...this.run.badges], breaches: this.run.breaches });
   }

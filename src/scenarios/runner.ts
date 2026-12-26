@@ -25,9 +25,10 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
   const screen = new ScenarioScreen(s, flags, s.overlay === "email" || s.overlay === "chat");
 
   // 1. The notice, and the walk to the object.
-  hud.objective(fill(text.hud.objective, { day: s.day, n: s.order, total: 3 }), s.objectiveText);
+  hud.objective(fill(text.hud.objective, { day: s.day, n: s.order, total: day.code.length }), s.objectiveText);
   if (s.id === "baiting") world.setVisible("usbDrive", true);
   if (s.id === "vishing") void scene.node?.(world, "incoming");
+  scene.arrive?.(world);
   if (s.activation) { sound("ping"); hud.notice(s.activation.notice, 5000); }
   game.target(s.locationObjectId);
   await game.use([s.locationObjectId]);
