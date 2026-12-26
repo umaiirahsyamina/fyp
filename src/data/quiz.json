@@ -10,7 +10,7 @@
   "forms": {
     "A": {
       "title": "HR · First-day security check",
-      "intro": "Before you start, HR would like to know how you would handle a few everyday situations. 12 short questions: pick what you would really do.",
+      "intro": "Before you start, HR would like to know how you would handle a few everyday situations. 14 short questions: pick what you would really do.",
       "items": [
         {
           "id": "A1",
@@ -155,12 +155,36 @@
             "Open, with documents closed"
           ],
           "answer": 0
+        },
+        {
+          "id": "A13",
+          "attack": "ransomware",
+          "question": "A message on your work computer says your files are locked and demands payment. Best first step?",
+          "options": [
+            "Restart the computer",
+            "Pay before the price goes up",
+            "Copy your files to the shared drive",
+            "Disconnect it from the network and call IT"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "A14",
+          "attack": "ransomware",
+          "question": "Your university is recovering from a cyberattack. A text message offers a \"VPN update\" link. You:",
+          "options": [
+            "Install it to get back to work",
+            "Use the steps on the university's own site and report the text",
+            "Send it to your classmates",
+            "Reply and ask if it is real"
+          ],
+          "answer": 1
         }
       ]
     },
     "B": {
       "title": "Incident report",
-      "intro": "IT needs a short incident report after the lockdown. 12 short questions: pick the best answer.",
+      "intro": "IT needs a short incident report after the lockdown. 14 short questions: pick the best answer.",
       "items": [
         {
           "id": "B1",
@@ -298,8 +322,37 @@
           "id": "B12",
           "attack": "shoulderSurfing",
           "question": "Which shortcut locks a Windows computer?",
-          "options": ["Ctrl + S", "Windows + L", "Alt + F4", "Ctrl + Z"],
+          "options": [
+            "Ctrl + S",
+            "Windows + L",
+            "Alt + F4",
+            "Ctrl + Z"
+          ],
           "answer": 1
+        },
+        {
+          "id": "B13",
+          "attack": "ransomware",
+          "question": "Files on your laptop suddenly end in \".locked\" and a countdown appears. Best first step?",
+          "options": [
+            "Turn off Wi-Fi, unplug the cable and call IT",
+            "Search for a free unlock tool",
+            "Email the files to yourself",
+            "Close the laptop and wait"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "B14",
+          "attack": "ransomware",
+          "question": "Why should you not pay a ransom to unlock your files?",
+          "options": [
+            "Payments take too long",
+            "Banks charge a high fee",
+            "You may never get the files back, and you could be targeted again",
+            "The files unlock by themselves later"
+          ],
+          "answer": 2
         }
       ]
     }

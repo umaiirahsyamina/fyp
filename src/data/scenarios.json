@@ -752,7 +752,10 @@
           "message": "Equipment was stolen from the server room."
         }
       },
-      "clue": null,
+      "clue": {
+        "speaker": "PA",
+        "text": "Warning. Computers on this floor are being locked, one after another. Check your screen now."
+      },
       "debrief": {
         "lesson": "One card, one person.",
         "card": "A polite line to use: \"Sorry, I can't let anyone in. Reception can sign you in.\""
@@ -788,6 +791,441 @@
         {
           "id": "e7",
           "text": "He refused to say who the delivery is for"
+        }
+      ]
+    },
+    {
+      "id": "ransomware",
+      "title": "Ransomware",
+      "day": 1,
+      "order": 4,
+      "digit": 8,
+      "badge": "Ransom Resister",
+      "locationObjectId": "laptop",
+      "objectiveText": "The screens are turning red. Check your computer",
+      "activation": {
+        "notice": "Something is locking the computers on this floor"
+      },
+      "redFlags": [
+        {
+          "id": "ransom-files",
+          "text": "Files renamed to .nxlock that no longer open.",
+          "anchor": "ransom-files"
+        },
+        {
+          "id": "ransom-deadline",
+          "text": "A countdown and a price that doubles, to stop you thinking.",
+          "anchor": "ransom-timer"
+        },
+        {
+          "id": "ransom-secrecy",
+          "text": "It tells you to keep IT and the police out of it.",
+          "anchor": "ransom-secrecy"
+        },
+        {
+          "id": "ransom-payment",
+          "text": "It wants payment in cryptocurrency, which is hard to get back.",
+          "anchor": "ransom-payment"
+        },
+        {
+          "id": "ransom-vpn",
+          "text": "The \"VPN update\" came by text from an unknown number and links to com-my.co, not nexora.com.my.",
+          "anchor": [
+            "vpn-sender",
+            "vpn-link"
+          ]
+        }
+      ],
+      "overlay": "ransom",
+      "startNode": "note",
+      "content": {
+        "you": "You",
+        "desktop": "NEXORA-PC-14",
+        "online": "Network: connected",
+        "offline": "Network: unplugged",
+        "files": [
+          "Onboarding_Form.docx",
+          "Timesheet.xlsx",
+          "Client_Demo.pptx",
+          "Handbook.pdf"
+        ],
+        "extension": ".nxlock",
+        "note": {
+          "title": "YOUR FILES ARE LOCKED",
+          "lines": [
+            {
+              "id": "ransom-body",
+              "text": "We have locked the files on this computer. We are now moving through the Nexora network."
+            },
+            {
+              "id": "ransom-payment",
+              "text": "To unlock this computer, send RM500 in cryptocurrency."
+            },
+            {
+              "id": "ransom-secrecy",
+              "text": "Do not contact IT or the police. If you do, your files are deleted."
+            }
+          ],
+          "timerLabel": "The price doubles in",
+          "seconds": 3540
+        },
+        "call": {
+          "title": "Security desk",
+          "status": "Wall phone · internal line"
+        },
+        "search": {
+          "address": "search: unlock .nxlock files",
+          "results": [
+            {
+              "title": "FREE .nxlock Unlocker 2026",
+              "tag": "Sponsored",
+              "text": "Unlocks any file in one minute. Turn off your antivirus before you run it."
+            },
+            {
+              "title": "What to do if your files are locked",
+              "tag": "Forum",
+              "text": "\"Does anyone know if the free unlockers work?\" 214 replies, no answer."
+            }
+          ]
+        },
+        "messages": {
+          "heading": "2 new messages",
+          "list": [
+            {
+              "kind": "Staff email",
+              "from": "IT Helpdesk",
+              "address": "it@nexora.com.my",
+              "text": "All portals are closed to outside access while we recover. To work from home, use the company VPN. The steps are on the intranet, under IT > VPN. We will never send you an installer."
+            },
+            {
+              "kind": "Text message",
+              "from": "NEXORA IT RECOVERY",
+              "address": "+60 11-XXXX XXXX",
+              "fromAnchor": "vpn-sender",
+              "text": "Portals are blocked. Install the VPN update now to work tonight and get your locked files back:",
+              "link": "https://nexora.com-my.co/vpn/NexoraVPN",
+              "linkAnchor": "vpn-link"
+            }
+          ]
+        }
+      },
+      "nodes": {
+        "note": {
+          "view": "note",
+          "options": [
+            {
+              "id": "restart",
+              "label": "Restart the computer to clear the message",
+              "next": "note",
+              "penalty": 20,
+              "notice": "The note is back, and more files are locked. A restart can also wipe clues that investigators need. −20 s"
+            },
+            {
+              "id": "copy-files",
+              "label": "Save your files to the shared drive before they are all locked",
+              "outcome": "unsafe",
+              "consequenceId": "spread",
+              "tip": "The shared drive is on the same network, so this gives the ransomware a way in. Disconnect first."
+            },
+            {
+              "id": "unplug",
+              "label": "Unplug the network cable and turn off Wi-Fi",
+              "next": "tellIT"
+            },
+            {
+              "id": "pay",
+              "label": "Pay the RM500 now, before the price doubles",
+              "outcome": "unsafe",
+              "consequenceId": "paid",
+              "tip": "Paying does not guarantee you get anything back, and it tells the attackers that you will pay."
+            },
+            {
+              "id": "screen-off",
+              "label": "Switch off the monitor and leave it for IT to find",
+              "outcome": "partly",
+              "tip": "The ransomware keeps running behind a dark screen. Disconnect the computer and call IT straight away."
+            }
+          ]
+        },
+        "tellIT": {
+          "prompt": "Your computer is offline, but others are still being locked. What do you do next? Use something in the office.",
+          "options": [
+            {
+              "id": "call-security",
+              "label": "Call the security desk on the wall phone",
+              "target": "wallPhone",
+              "next": "call"
+            },
+            {
+              "id": "use-phone",
+              "label": "Look for help on your own phone",
+              "target": "smartphone",
+              "next": "search"
+            },
+            {
+              "id": "back-to-computer",
+              "label": "Go back to the computer",
+              "target": "laptop",
+              "next": "reconnect"
+            }
+          ]
+        },
+        "reconnect": {
+          "view": "offline",
+          "options": [
+            {
+              "id": "plug-in",
+              "label": "Plug the cable back in, just long enough to email IT",
+              "outcome": "unsafe",
+              "consequenceId": "spread",
+              "tip": "A minute online is enough for it to spread. Use a phone to reach IT instead."
+            },
+            {
+              "id": "leave-offline",
+              "label": "Leave it unplugged",
+              "next": "@back"
+            }
+          ]
+        },
+        "search": {
+          "view": "search",
+          "options": [
+            {
+              "id": "free-tool",
+              "label": "Download the free unlocker and copy it to your computer",
+              "outcome": "unsafe",
+              "consequenceId": "fakeTool",
+              "tip": "Fake unlock tools target people who have just been attacked. Let IT look for a genuine one."
+            },
+            {
+              "id": "message-aina",
+              "label": "Message Aina and wait for her reply",
+              "outcome": "partly",
+              "tip": "Aina cannot stop it, and every minute counts. Call IT or security yourself."
+            },
+            {
+              "id": "phone-away",
+              "label": "Put the phone away",
+              "next": "@back"
+            }
+          ]
+        },
+        "call": {
+          "view": "call",
+          "speakerLines": [
+            "SEC_RANSOM_ASK"
+          ],
+          "options": [
+            {
+              "id": "say-slow",
+              "label": "\"My computer is a bit slow. Can someone look tomorrow?\"",
+              "say": "My computer is a bit slow. Can someone look tomorrow?",
+              "outcome": "partly",
+              "tip": "Security can only act on what you tell them. Say what you saw and when, even if you think you caused it."
+            },
+            {
+              "id": "tell-all",
+              "label": "\"There is a ransom note. It started at 5:20, and I have unplugged the computer.\"",
+              "say": "There is a ransom note. It started at 5:20, and I have unplugged the computer.",
+              "feedbackVoice": "SEC_RANSOM_THANKS",
+              "next": "vpn"
+            },
+            {
+              "id": "hang-up",
+              "label": "Hang up, in case you get the blame",
+              "outcome": "partly",
+              "tip": "Staying quiet gives the attackers more time. Early reports limit the damage, whoever clicked."
+            }
+          ]
+        },
+        "vpn": {
+          "view": "messages",
+          "options": [
+            {
+              "id": "install-vpn",
+              "label": "Install the VPN update from the text message",
+              "outcome": "unsafe",
+              "consequenceId": "fakeVpn",
+              "tip": "After an attack, scammers pretend to be the recovery team. Get the VPN only from the place IT told you."
+            },
+            {
+              "id": "delete-text",
+              "label": "Delete the text message and carry on",
+              "outcome": "partly",
+              "tip": "Deleting protects you. Reporting lets security warn everyone else."
+            },
+            {
+              "id": "report-text",
+              "label": "Report the text message to security",
+              "outcome": "safe",
+              "report": "security"
+            },
+            {
+              "id": "forward-text",
+              "label": "Forward the text to your team, so they can work too",
+              "outcome": "partly",
+              "tip": "You did not install it, but one of them might. Report it instead of passing it on."
+            },
+            {
+              "id": "report-email",
+              "label": "Report the staff email as a fake",
+              "next": "vpn",
+              "penalty": 20,
+              "notice": "False alarm: that email is genuine. Compare the senders and where each one sends you. −20 s"
+            }
+          ]
+        }
+      },
+      "consequences": {
+        "spread": {
+          "title": "NEXORA-PC-14",
+          "beats": [
+            {
+              "action": "monitorsTurnRed",
+              "ms": 2500,
+              "caption": "Your computer is still on the network, so the ransomware reaches the rest of the floor."
+            },
+            {
+              "action": "portalsDown",
+              "ms": 3500,
+              "caption": "The company's systems go down, one by one.",
+              "value": "Staff portal|Staff email|Shared drive|Payroll|Customer portal",
+              "detail": "Online|Offline"
+            },
+            {
+              "action": "ransomNote",
+              "ms": 2500,
+              "caption": "Now the attackers want money for the whole company.",
+              "value": "71:59:59",
+              "detail": "Nexora is locked. Pay RM2,000,000."
+            }
+          ],
+          "message": "The ransomware spread to the whole company."
+        },
+        "paid": {
+          "title": "Payment sent",
+          "beats": [
+            {
+              "action": "moneyLeaves",
+              "ms": 2500,
+              "caption": "You pay. Nobody can reverse a cryptocurrency payment.",
+              "value": "500",
+              "detail": "Your money"
+            },
+            {
+              "action": "filesLock",
+              "ms": 2500,
+              "caption": "No key arrives. The files stay locked.",
+              "value": "Onboarding_Form.docx|Timesheet.xlsx|Client_Demo.pptx|Handbook.pdf|Notes.txt|Photos.zip"
+            },
+            {
+              "action": "ransomNote",
+              "ms": 2500,
+              "caption": "The attackers know that you pay, so they ask for more.",
+              "value": "23:59:59",
+              "detail": "Thank you. Now send RM5,000."
+            }
+          ],
+          "message": "You paid, and your files are still locked."
+        },
+        "fakeTool": {
+          "title": "Free_Unlocker_2026.exe",
+          "beats": [
+            {
+              "action": "fileOpens",
+              "ms": 2500,
+              "caption": "With the antivirus off, the \"unlocker\" does whatever it wants.",
+              "value": "Free_Unlocker_2026|.exe"
+            },
+            {
+              "action": "filesLock",
+              "ms": 2500,
+              "caption": "It locks your files a second time.",
+              "value": "Onboarding_Form.docx|Timesheet.xlsx|Client_Demo.pptx|Handbook.pdf|Notes.txt|Photos.zip"
+            },
+            {
+              "action": "ransomNote",
+              "ms": 2500,
+              "caption": "Now there are two attackers to deal with.",
+              "value": "47:59:59",
+              "detail": "Your files are locked. Again."
+            }
+          ],
+          "message": "The free unlocker was more malware."
+        },
+        "fakeVpn": {
+          "title": "nexora.com-my.co",
+          "beats": [
+            {
+              "action": "fileOpens",
+              "ms": 2000,
+              "caption": "It looks like a VPN. It is the attackers' own program.",
+              "value": "NexoraVPN_Update|.apk"
+            },
+            {
+              "action": "passwordFlies",
+              "ms": 2500,
+              "caption": "You sign in to it, and your password goes to the attackers.",
+              "value": "intern@nexora.com.my",
+              "detail": "NexoraVPN|Unknown device"
+            },
+            {
+              "action": "portalsDown",
+              "ms": 3500,
+              "caption": "They come back in with your account, just as systems were recovering.",
+              "value": "Staff portal|Staff email|Shared drive|Payroll|Customer portal",
+              "detail": "Recovering|Offline"
+            }
+          ],
+          "message": "The attackers got back in with your account."
+        }
+      },
+      "clue": null,
+      "debrief": {
+        "lesson": "Unplug it from the network, call IT at once, and never pay.",
+        "card": "This check is based on ransomware attacks on universities and companies. While they recover, many close their portals to outside access, and scammers send fake VPN or recovery messages. Use only the steps on your organisation's own site or email."
+      },
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Your files were renamed and will not open",
+          "flag": "ransom-files"
+        },
+        {
+          "id": "e2",
+          "text": "It uses a countdown to rush you",
+          "flag": "ransom-deadline"
+        },
+        {
+          "id": "e3",
+          "text": "It tells you not to contact IT or the police",
+          "flag": "ransom-secrecy"
+        },
+        {
+          "id": "e4",
+          "text": "It wants cryptocurrency, which is hard to get back",
+          "flag": "ransom-payment"
+        },
+        {
+          "id": "e5",
+          "text": "The VPN link leads to a website that isn't Nexora's",
+          "flag": "ransom-vpn"
+        },
+        {
+          "id": "e6",
+          "text": "The message covers the whole screen"
+        },
+        {
+          "id": "e7",
+          "text": "The portals were closed to outside access"
+        },
+        {
+          "id": "e8",
+          "text": "The company asked staff to use a VPN"
+        },
+        {
+          "id": "e9",
+          "text": "It appeared after office hours"
         }
       ]
     },

@@ -7,7 +7,8 @@ export type Ending = "clean" | "escaped" | "failed" | "quit";
 export type FailReason = "breaches" | "timeout";
 
 export const RULES = {
-  daySeconds: 480,
+  /** Day 1 has one check more than Day 2, so it lasts longer. */
+  daySeconds: { 1: 600, 2: 480 } as Record<number, number>,
   redUnderSeconds: 120,
   breachSlots: 2,
   breachPenalty: 60,
@@ -18,7 +19,7 @@ export const RULES = {
   evidenceTries: 2,
   evidencePenalty: 20,
   speedBadgeSeconds: 180,
-  maxXp: 600,
+  maxXp: 700,
 } as const;
 
 /**
@@ -33,13 +34,16 @@ export function reward(outcome: Outcome, retry: boolean, proven = true): { xp: n
 
 /** The state of one day's lockdown. */
 export class Day {
-  timeLeft: number = RULES.daySeconds;
+  readonly seconds: number;
+  timeLeft: number;
   xp = 0;
   breaches = 0;
   hints: number = RULES.hintsPerDay;
   digits: number[] = [];
   breached: string[] = [];
-  constructor(readonly day: number, readonly code: number[]) {}
+  constructor(readonly day: number, readonly code: number[]) {
+    this.timeLeft = this.seconds = RULES.daySeconds[day]!;
+  }
 
   /** Runs the timer down. Returns true at the moment it reaches zero. */
   tick(seconds: number): boolean {
@@ -63,7 +67,7 @@ export class Day {
     return this.timeLeft <= 0 ? "timeout" : null;
   }
   get timeUsed(): number {
-    return Math.round(RULES.daySeconds - this.timeLeft);
+    return Math.round(this.seconds - this.timeLeft);
   }
   isCode(typed: string): boolean {
     return typed === this.code.join("");
@@ -101,13 +105,13 @@ export function overallEnding(days: DayResult[]): Ending {
   return days.some((d) => d.breaches > 0) ? "escaped" : "clean";
 }
 
-/** The three bonus badges. `firstTrySafe` = scenarios answered safely with no breach first. */
-export function bonusBadges(days: DayResult[], firstTrySafe: number): string[] {
+/** The three bonus badges. `firstTrySafe` = how many of the `checks` were answered safely with no breach first. */
+export function bonusBadges(days: DayResult[], firstTrySafe: number, checks: number): string[] {
   const badges: string[] = [];
   if (overallEnding(days) === "clean") badges.push("Clean Escape");
   if (days.length === 2 && days.every((d) => d.ending !== "failed" && d.timeLeft > RULES.speedBadgeSeconds))
     badges.push("Speed Escaper");
-  if (firstTrySafe === 6) badges.push("Reporter");
+  if (firstTrySafe === checks) badges.push("Reporter");
   return badges;
 }
 

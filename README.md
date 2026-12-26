@@ -1,7 +1,7 @@
 # Day One at Nexora (SAERG)
 
-A first-person 3D escape room for the browser. Two days, six social engineering
-attacks, a quiz before and after, and a short survey.
+A first-person 3D escape room for the browser. Two days, seven attacks (six social
+engineering attacks and ransomware), a quiz before and after, and a short survey.
 
 ## Run it
 
@@ -94,7 +94,7 @@ The server must also allow the address where the game is hosted.
 ## Testing links
 
 `?debug=1` shows the frame rate and position. `&speed=3` runs the game clock faster, and
-`&start=` jumps to: `tutorial`, `phishing`, `baiting`, `tailgating`, `exit1`, `day2`,
+`&start=` jumps to: `tutorial`, `phishing`, `baiting`, `tailgating`, `ransomware`, `exit1`, `day2`,
 `smishing`, `vishing`, `shoulderSurfing`, `exit2`, `ending`.
 
 ## Credits

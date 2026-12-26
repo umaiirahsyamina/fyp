@@ -69,6 +69,13 @@ const actions: Record<string, Action> = {
     const start = hh * 3600 + mm * 60 + ss, two = (n: number) => String(Math.floor(n)).padStart(2, "0");
     return clock.animate(b.ms, (t) => { const s = start - (t * b.ms) / 1000; time.textContent = `${two(s / 3600)}:${two((s / 60) % 60)}:${two(s % 60)}`; });
   },
+  // ----------------------------------------------------------- ransomware
+  portalsDown(box, b) {
+    const [up, down] = parts(b.detail);
+    const rows = parts(b.value).map((name) => { const state = h("em", null, up!); return { state, e: h("p.service", null, h("b", null, name), state) }; });
+    box.append(h("div.services", null, ...rows.map((r) => r.e)));
+    return clock.animate(b.ms, (t) => rows.forEach((r, i) => { if (t > (i + 1) / (rows.length + 1.5)) { r.state.textContent = down!; r.e.classList.add("down"); } }));
+  },
   // ----------------------------------------------------------- tailgating
   async walksIn(_box, b, w) {
     const { courier } = w.people;

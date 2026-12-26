@@ -35,6 +35,6 @@ export function icon(name: string, size = 22): SVGSVGElement {
   return svg;
 }
 export const BADGE_ICONS: Record<string, string> = {
-  "Phish Finder": "mail", "Bait Breaker": "usb", "Door Guardian": "door", "Scam Blocker": "chat", "Call Checker": "call", "Screen Shield": "eye",
+  "Phish Finder": "mail", "Bait Breaker": "usb", "Door Guardian": "door", "Ransom Resister": "lock", "Scam Blocker": "chat", "Call Checker": "call", "Screen Shield": "eye",
   "Clean Escape": "shield", "Speed Escaper": "bolt", Reporter: "flag",
 };
