@@ -5,6 +5,7 @@
 import { track } from "../core/analytics";
 import { announce, breachSound, say, sound, success } from "../core/audio";
 import { background, clock } from "../core/clock";
+import { tr } from "../core/language";
 import { reward, RULES, type Outcome } from "../core/rules";
 import { fill, text, type Option, type Scenario } from "../data/types";
 import type { Game } from "../game";
@@ -158,7 +159,7 @@ async function debrief(game: Game, s: Scenario, flags: Flags, outcome: Outcome, 
     return h("li", { className: found ? "found" : "missed" }, icon(found ? "check" : "flag", 20), h("span", null, f.text), h("em", null, found ? t.spotted : t.missed));
   });
   const over = outcome === "unsafe" && game.day.failed;
-  const facts = outcome === "unsafe" ? [fill(t.breach, { seconds: RULES.breachPenalty })] : [fill(t.digit, { digit: s.digit }), fill(t.xp, { xp }), ...(badge ? [fill(t.badge, { badge: s.badge })] : [])];
+  const facts = outcome === "unsafe" ? [fill(t.breach, { seconds: RULES.breachPenalty })] : [fill(t.digit, { digit: s.digit }), fill(t.xp, { xp }), ...(badge ? [fill(t.badge, { badge: tr(s.badge) })] : [])];
   const tip = option.tip ?? (outcome === "partly" ? t.defaultTip : null);
   const message = outcome === "unsafe" ? s.consequences[option.consequenceId!]!.message : null;
   const showing = ask<void>((done) => h("section", { className: `panel debrief ${outcome}`, role: "dialog", "aria-label": t.title },

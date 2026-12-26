@@ -4,6 +4,7 @@
  */
 import { breachSound, sound } from "../core/audio";
 import { Interrupt, clock, ease } from "../core/clock";
+import { tr } from "../core/language";
 import { reducedMotion } from "../core/settings";
 import { text, type Beat, type Consequence } from "../data/types";
 import { $, h, icon } from "../ui/dom";
@@ -89,7 +90,7 @@ const actions: Record<string, Action> = {
     const { courier } = w.people;
     courier.at(0.35, 5.45, 0.45, 6.5).play("talk");
     w.stand(-1.75, 4.45, 0.5, 0.95, 5.9, 2.45);
-    const loot = [h("div.loot", null, "Laptop"), h("div.loot", null, "Hard drive")];
+    const loot = [h("div.loot", null, tr("Laptop")), h("div.loot", null, tr("Hard drive"))];
     box.append(...loot);
     await clock.animate(b.ms, (t) => loot.forEach((l, i) => { const k = part(t, 0.15 + i * 0.35, 0.5 + i * 0.35); move(l, [72, 34 + i * 10], [53, 56], k); l.style.opacity = k <= 0 || k >= 1 ? "0" : "1"; }));
   },
@@ -112,7 +113,7 @@ const actions: Record<string, Action> = {
     });
   },
   balanceZero(box, b) {
-    const sum = h("strong.big-number.balance"), note = h("p.bubble.me.failed", null, "Hello?", h("small", null, b.detail!));
+    const sum = h("strong.big-number.balance"), note = h("p.bubble.me.failed", null, tr("Hello?"), h("small", null, b.detail!));
     box.append(h("div.stack", null, sum, note));
     return clock.animate(b.ms, (t) => { sum.textContent = money(1000 * (1 - part(t, 0, 0.45))); note.style.opacity = t > 0.5 ? "1" : "0"; });
   },

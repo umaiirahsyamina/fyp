@@ -54,6 +54,8 @@ input[type="range"] { accent-color: var(--amber); width: 100%; }
 .panel .bad:empty { display: none; }
 
 .consent .sheet { max-height: 34vh; overflow: auto; background: var(--bg); border-radius: 9px; padding: 18px 20px; display: grid; gap: 12px; color: #cfd6dc; }
+.languages { display: flex; gap: 8px; }
+.languages button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 label.tick { display: flex; gap: 12px; align-items: center; cursor: pointer; min-height: 44px; }
 label.name, label.open { display: grid; gap: 6px; font-weight: 600; }
 label small { color: var(--muted); font-weight: 400; font-size: 14px; }
@@ -164,6 +166,8 @@ tr.you td { color: var(--amber); font-weight: 700; }
   .rate { grid-template-columns: 1fr; gap: 6px; }
   .scale-key { justify-self: stretch; width: 100%; }
   .missed-flags ul { columns: 1; }
+  .facts-row div { padding: 12px 10px; }
+  .facts-row dt { font-size: 13px; }
   .facts-row dd { font-size: 22px; }
 }
 @media (max-width: 520px) { .badges, .habits, .join { grid-template-columns: 1fr; } .join button { margin-top: 0; } }

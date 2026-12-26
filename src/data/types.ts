@@ -1,4 +1,5 @@
 /** types.ts: the shape of the content files, plus the loaded content itself. */
+import { translated } from "../core/language";
 import type { Outcome } from "../core/rules";
 import quizFile from "./quiz.json";
 import scenarioFile from "./scenarios.json";
@@ -63,12 +64,13 @@ export interface Scenario {
 export interface QuizItem { id: string; attack: string; question: string; options: string[]; answer: number }
 export interface QuizForm { title: string; intro: string; items: QuizItem[] }
 
+translated(scenarioFile);
 export const scenarios = scenarioFile.scenarios as unknown as Scenario[];
 export const dayInfo = scenarioFile.days;
-export const quizForms = quizFile.forms as unknown as Record<"A" | "B", QuizForm>;
-export const survey = surveyFile;
-export const text = textFile;
-export const voices = voiceFile.lines as Record<string, { speaker: string; file: string; subtitle: string }>;
+export const quizForms = translated(quizFile).forms as unknown as Record<"A" | "B", QuizForm>;
+export const survey = translated(surveyFile);
+export const text = translated(textFile);
+export const voices = translated(voiceFile).lines as Record<string, { speaker: string; file: string; subtitle: string }>;
 
 export const anchorsOf = (flag: RedFlag): string[] => [flag.anchor].flat();
 

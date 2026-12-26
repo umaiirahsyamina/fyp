@@ -1,8 +1,9 @@
 /** main.ts: starts the game, reads the keyboard and mouse, and runs the screens in order. */
 import "./styles/main.css";
-import { startReplay, startSession } from "./core/analytics";
+import { startReplay, startSession, track } from "./core/analytics";
 import { setLineListener, setSubtitleBox, unlockAudio } from "./core/audio";
 import { Interrupt, clock } from "./core/clock";
+import { language, onLanguage, tr } from "./core/language";
 import { settings } from "./core/settings";
 import { fill, text } from "./data/types";
 import { Game, Run } from "./game";
@@ -27,7 +28,9 @@ function backdrop(world: World): void {
 }
 
 async function boot(): Promise<void> {
-  if (isTouch) useTouchWords();
+  if (isTouch) onLanguage(useTouchWords);
+  onLanguage(() => { document.documentElement.lang = language(); $("view").setAttribute("aria-label", tr("The office in 3D")); });
+  $("loading").firstChild!.textContent = text.loading.title;
   const canvas = $<HTMLCanvasElement>("view");
   let world: World;
   try { world = new World(canvas); } catch (error) {
@@ -68,6 +71,7 @@ async function flow(world: World, game: Game): Promise<void> {
     if (name === null) { message(text.consent.declinedTitle, text.consent.declinedBody); return; }
     unlockAudio();
     startSession(name);
+    track("language_set", { language: language() });
     await title();
     scores.pre = await quiz("A");
   }
@@ -172,7 +176,7 @@ function controls(world: World, game: Game, canvas: HTMLCanvasElement): void {
     hud.crosshair(now && (!free || isTouch));
     canvas.style.cursor = now && free ? (world.aimed ? "pointer" : "grab") : "";
     const aimed = now ? world.aimed : null;
-    hud.prompt(aimed ? aimed.prompt : null, aimed ? world.project(aimed) : undefined);
+    hud.prompt(aimed ? tr(aimed.prompt) : null, aimed ? world.project(aimed) : undefined);
     if (!game.playing && $("progress").childElementCount) $("progress").replaceChildren();
   });
 }

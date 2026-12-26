@@ -3,6 +3,7 @@
  * The left side of the screen is a walking stick, the right side turns the head,
  * and a tap uses the object under the finger. The same game runs underneath.
  */
+import { onLanguage } from "../core/language";
 import { text } from "../data/types";
 import type { Game } from "../game";
 import type { World } from "../world/world";
@@ -16,7 +17,7 @@ export function useTouchWords(): void {
   for (const [path, words] of Object.entries(text.touch.words)) {
     const keys = path.split("."), last = keys.pop()!;
     const place = keys.reduce((at, k) => at[k] as Record<string, unknown>, text as unknown as Record<string, unknown>) as Record<string, unknown>;
-    place[last] = words;
+    place[last] = structuredClone(words);
   }
 }
 
@@ -24,9 +25,9 @@ const RADIUS = 56;
 export function touchControls(world: World, game: Game, canvas: HTMLCanvasElement, can: { roam: () => boolean; pause: () => void; progress: () => void }): void {
   const knob = h("i"), stick = h("div.thumbstick", { hidden: true }, knob);
   document.body.append(stick);
-  $("hud").append(h("div.touch-buttons", null,
-    h("button", { "aria-label": text.touch.progress, onclick: can.progress }, icon("star", 22)),
-    h("button", { "aria-label": text.touch.pause, onclick: can.pause }, icon("pause", 22))));
+  const progress = h("button", { onclick: can.progress }, icon("star", 22)), pause = h("button", { onclick: can.pause }, icon("pause", 22));
+  onLanguage(() => { progress.setAttribute("aria-label", text.touch.progress); pause.setAttribute("aria-label", text.touch.pause); });
+  $("hud").append(h("div.touch-buttons", null, progress, pause));
 
   let walk: { id: number; x: number; y: number } | null = null;
   const fingers = new Map<number, { x: number; y: number; from: [number, number]; at: number }>();
