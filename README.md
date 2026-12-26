@@ -1,7 +1,7 @@
 # Day One at Nexora (SAERG)
 
-A first-person 3D escape room for the browser. Two days, six social engineering
-attacks, a quiz before and after, and a short survey.
+A first-person 3D escape room for the browser. Two days, seven attacks (six social
+engineering attacks and ransomware), a quiz before and after, and a short survey.
 
 ## Run it
 
@@ -40,7 +40,9 @@ heartbeat, drone, dark screen edge, unsteady view, light flicker and warnings. P
 
 ## Voices
 
-The voices in `public/assets/audio/voice/` are computer-made. The first recordings are in
+The voices in `public/assets/audio/voice/` are computer-made. Each character has a voice designed from a
+written description (age, job, mood, Malaysian English accent); no real person was copied. The scripts are in
+`scripts/voices/`: `cast.py` describes the voices, `script.py` holds the lines. The first recordings are in
 `assets-source/voice-original/`. To go back, or to use your own, copy an `.mp3` with the same name
 over the file. Keep `subtitle` in `src/data/voice.json` the same as what is said.
 
@@ -79,7 +81,7 @@ address in `src/data/study.json`.
 ## Testing links
 
 `?debug=1` shows the frame rate and position. `&speed=3` runs the game clock faster, and
-`&start=` jumps to: `tutorial`, `phishing`, `baiting`, `tailgating`, `exit1`, `day2`,
+`&start=` jumps to: `tutorial`, `phishing`, `baiting`, `tailgating`, `ransomware`, `exit1`, `day2`,
 `smishing`, `vishing`, `shoulderSurfing`, `exit2`, `ending`.
 
 ## Credits
@@ -89,5 +91,5 @@ address in `src/data/study.json`.
 - Aina: Ready Player Me avatar.
 - Animations: Ready Player Me Animation Library (https://github.com/readyplayerme/animation-library),
   licensed for use with Ready Player Me avatars. Check its terms before publishing, because Daniel and the courier are not Ready Player Me avatars.
-- Voices: made with Kokoro text to speech (Apache-2.0).
+- Voices: made with Qwen3-TTS 1.7B (Apache-2.0).
 - 3D engine: Babylon.js (Apache-2.0).

@@ -17,44 +17,45 @@ describe("scoring", () => {
     expect(reward("safe", false, false)).toEqual({ xp: 75, badge: false, digit: true });
     expect(reward("safe", true, false).xp).toBe(50);
   });
-  it("adds up to 600 XP for six safe answers", () => expect(6 * reward("safe", false).xp).toBe(RULES.maxXp));
+  it("adds up to the most XP when every answer is safe", () => expect(scenarios.length * reward("safe", false).xp).toBe(RULES.maxXp));
 });
 
 describe("a day", () => {
   it("fails at the second breach and takes 60 s for each", () => {
     const d = day();
     d.breach("phishing");
-    expect([d.timeLeft, d.failed]).toEqual([420, null]);
+    expect([d.timeLeft, d.failed]).toEqual([540, null]);
     d.breach("phishing");
-    expect([d.timeLeft, d.failed, d.breached]).toEqual([360, "breaches", ["phishing"]]);
+    expect([d.timeLeft, d.failed, d.breached]).toEqual([480, "breaches", ["phishing"]]);
   });
   it("fails when the time is up", () => {
     const d = day();
-    expect(d.tick(479)).toBe(false);
+    expect(d.tick(599)).toBe(false);
     expect(d.tick(5)).toBe(true);
     expect(d.failed).toBe("timeout");
   });
   it("gives one hint for 30 s", () => {
     const d = day();
-    expect([d.useHint(), d.useHint(), d.timeLeft]).toEqual([true, false, 450]);
+    expect([d.useHint(), d.useHint(), d.timeLeft]).toEqual([true, false, 570]);
   });
+  it("gives Day 2 less time than Day 1", () => expect([day(1).timeLeft, day(2).timeLeft]).toEqual([600, 480]));
   it("accepts only the right code", () => expect([day().isCode("493"), day().isCode("439")]).toEqual([true, false]));
 });
 
 describe("endings", () => {
   const clean = () => finishDay(day());
   const breached = () => { const d = day(); d.breach("x"); return finishDay(d); };
-  const failed = () => { const d = day(); d.tick(480); return finishDay(d); };
+  const failed = () => { const d = day(); d.tick(600); return finishDay(d); };
   it("ranks both days together", () => {
     expect(overallEnding([clean(), clean()])).toBe("clean");
     expect(overallEnding([clean(), breached()])).toBe("escaped");
     expect(overallEnding([failed(), clean()])).toBe("failed");
   });
   it("gives the bonus badges", () => {
-    expect(bonusBadges([clean(), clean()], 6)).toEqual(["Clean Escape", "Speed Escaper", "Reporter"]);
-    const slow = day(); slow.tick(300);
-    expect(bonusBadges([clean(), finishDay(slow)], 5)).toEqual(["Clean Escape"]);
-    expect(bonusBadges([failed(), clean()], 0)).toEqual([]);
+    expect(bonusBadges([clean(), clean()], 7, 7)).toEqual(["Clean Escape", "Speed Escaper", "Reporter"]);
+    const slow = day(); slow.tick(420);
+    expect(bonusBadges([clean(), finishDay(slow)], 6, 7)).toEqual(["Clean Escape"]);
+    expect(bonusBadges([failed(), clean()], 0, 7)).toEqual([]);
   });
   it("ranks the leaderboard by XP, then time", () => {
     const rows = [{ nickname: "a", xp: 500, timeUsed: 300 }, { nickname: "b", xp: 600, timeUsed: 900 }, { nickname: "c", xp: 500, timeUsed: 200 }];
@@ -93,9 +94,9 @@ function routes(s: Scenario, nodeId = s.startNode, seen: string[] = []): { path:
 }
 
 describe("scenario content", () => {
-  it("has three scenarios per day, codes 493 and 716", () => {
+  it("has four scenarios on Day 1 and three on Day 2, codes 4938 and 716", () => {
     const code = (d: number) => scenarios.filter((s) => s.day === d).sort((a, b) => a.order - b.order).map((s) => s.digit).join("");
-    expect([code(1), code(2)]).toEqual(["493", "716"]);
+    expect([code(1), code(2)]).toEqual(["4938", "716"]);
   });
   it.each(scenarios.map((s) => [s.id, s] as const))("%s: every route ends, all three outcomes exist", (_id, s) => {
     const all = routes(s);
@@ -122,9 +123,9 @@ describe("scenario content", () => {
     // No choice screen may offer a safe answer without something tempting beside it.
     for (const n of Object.values(s.nodes)) if (n.options.some((o) => o.outcome === "safe")) expect(n.options.length).toBeGreaterThan(1);
   });
-  it("has 12 questions per quiz form, 2 per attack", () => {
+  it("has 14 questions per quiz form, 2 per attack", () => {
     for (const form of [quizForms.A, quizForms.B]) {
-      expect(form.items).toHaveLength(12);
+      expect(form.items).toHaveLength(14);
       for (const s of new Set(form.items.map((i) => i.attack))) expect(form.items.filter((i) => i.attack === s)).toHaveLength(2);
       expect(form.items.every((i) => i.options[i.answer])).toBe(true);
     }

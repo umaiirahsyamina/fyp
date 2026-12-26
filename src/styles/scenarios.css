@@ -1,4 +1,4 @@
-/* The six "screens" an attack arrives on. The timer and Breach Meter stay visible above them. */
+/* The "screens" an attack arrives on. The timer and Breach Meter stay visible above them. */
 .layer:has(> .scenario) { padding: 104px 20px 80px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .scenario { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; width: min(1180px, 100%); height: 100%; max-height: 640px; }
 body:has(#stage .scenario) .objective, body:has(#stage .scenario) .controls, body:has(#stage .panel) .controls, body:has(#stage .panel) .objective:not(.spot) { visibility: hidden; }
@@ -128,6 +128,33 @@ form.login button.field:hover { background: #eef4fb !important; }
 .field.typing { border-color: #1f78c8; box-shadow: 0 0 0 3px #1f78c844; }
 .caret { width: 2px; height: 20px; background: #1c2429; animation: pulse 1s infinite steps(1); }
 .device.login .dialogue-columns { background: #0f2d5e; border-radius: 12px; padding: 14px; }
+
+/* ransomware: the locked computer, the wall phone and the player's own phone */
+.scenario.ransom .side { padding: 12px; gap: 10px; }
+.scenario.ransom .flags li:not(.found, .hinted) { display: none; }
+.scenario.ransom .choice { min-height: 46px; padding-block: 8px; }
+.locked-files b { display: inline-block; }
+.device.ransom .device-body { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.device.ransom:is([data-view="note"], [data-view="offline"]) { background: #7d1512; color: #fff; }
+.device.ransom:is([data-view="note"], [data-view="offline"]) .device-body { grid-template: auto minmax(0, 1fr) / 210px minmax(0, 1fr); }
+.locked-bar { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; background: #14191d; padding: 11px 18px; font-size: 15px; }
+.locked-bar span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #8b98a3; }
+.locked-bar .on::before { background: var(--good); }
+.locked-files { display: grid; align-content: start; gap: 16px; padding: 22px 16px; }
+.locked-files li { display: grid; justify-items: center; gap: 5px; text-align: center; font-size: 14px; overflow-wrap: anywhere; }
+.note { background: #14191d; border: 2px solid #ff8d80; border-radius: 10px; margin: 22px 22px 22px 6px; padding: 26px 30px; display: grid; gap: 16px; align-content: center; font-size: 18px; line-height: 1.45; overflow: auto; }
+.note h2 { display: flex; align-items: center; gap: 12px; color: #ff8d80; font-size: 28px; }
+.countdown { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.countdown strong { font: 700 46px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.device.ransom[data-view="call"] { background: #14202a; color: #fff; }
+.device.ransom[data-view="call"] .log { padding: 18px; }
+.wall-phone { display: flex; align-items: center; gap: 14px; background: #8f2a24; padding: 14px 20px; }
+.wall-phone small { display: block; font-size: 14px; }
+.cards { display: grid; gap: 14px; align-content: start; padding: 20px; overflow: auto; background: #e9eef1; }
+.cards article { background: #fff; border-radius: 10px; padding: 16px 20px; display: grid; gap: 8px; justify-items: start; line-height: 1.45; }
+.cards small { color: #566771; font-size: 14px; }
+.cards h3 { font-size: 18px; } .cards h3 span { font: 500 14px var(--mono); margin-left: 10px; color: #44525b; }
+.cards .bubble { padding: 0; box-shadow: none; max-width: 100%; overflow-wrap: anywhere; }
 
 /* debrief */
 .debrief { width: min(760px, 100%); gap: 14px; border-top-width: 6px; }
