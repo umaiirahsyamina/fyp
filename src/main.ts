@@ -13,6 +13,7 @@ import { clearOverlays, overlayOpen } from "./ui/overlay";
 import { openPause, resume, toggleProgress } from "./ui/pause";
 import { isTouch, touchControls, useTouchWords } from "./ui/touch";
 import { consent, dayBreak, ending, feedback, message, quiz, thanks, title, type Scores } from "./ui/screens";
+import { results } from "./ui/results";
 import { playCue } from "./world/cues";
 import { World } from "./world/world";
 
@@ -88,7 +89,7 @@ async function flow(world: World, game: Game): Promise<void> {
     }
     from = null;
     backdrop(world);
-    if (round === 0 && complete) { scores.post = await quiz("B"); await feedback(); }
+    if (round === 0 && complete) { scores.post = await quiz("B"); await feedback(); await results(game.run, scores); }
     await thanks(game.run, scores, round === 0 && complete, params.get("researcher") === "1");
     startReplay(round + 1);
   }

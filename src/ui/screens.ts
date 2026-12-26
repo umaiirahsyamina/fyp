@@ -4,13 +4,14 @@ import { say } from "../core/audio";
 import { language, setLanguage, tr, type Language } from "../core/language";
 import { background, clock } from "../core/clock";
 import { cleanNickname, formatTime, isValidName, isValidNickname, overallEnding, RULES, type DayResult } from "../core/rules";
+import type { QuizAnswer, QuizResult } from "../core/results";
 import { fill, quizForms, scenarios, survey, text, dayInfo } from "../data/types";
 import type { Run } from "../game";
 import { BADGE_ICONS, h, icon } from "./dom";
 import { ask, clearOverlays, show } from "./overlay";
 
 const c = text.common;
-const facts = (...rows: [string, string][]): HTMLElement => h("dl.facts-row", null, ...rows.map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
+export const facts = (...rows: [string, string][]): HTMLElement => h("dl.facts-row", null, ...rows.map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v))));
 const attackNames = (ids: string[]): string[] => ids.map((id) => scenarios.find((s) => s.id === id)?.title ?? id);
 
 // --------------------------------------------------------------------- before
@@ -58,9 +59,9 @@ export async function title(): Promise<void> {
 }
 
 // ----------------------------------------------------------------------- quiz
-/** The questions, one at a time. Returns the score. */
-export async function quiz(form: "A" | "B"): Promise<number> {
-  const f = quizForms[form], t = text.quiz, answers: { itemId: string; attack: string; selected: number; correct: boolean }[] = [];
+/** The questions, one at a time. Returns the score and the answers. */
+export async function quiz(form: "A" | "B"): Promise<QuizResult> {
+  const f = quizForms[form], t = text.quiz, answers: QuizAnswer[] = [];
   for (const [i, item] of f.items.entries()) {
     const selected = await ask<number>((done) => {
       let chosen = -1;
@@ -77,7 +78,7 @@ export async function quiz(form: "A" | "B"): Promise<number> {
   const score = answers.filter((a) => a.correct).length;
   track(form === "A" ? "prequiz_submit" : "postquiz_submit", { score, answers });
   if (form === "B") await ask<void>((done) => h("section.panel.message", null, h("h1", null, t.scoreTitle), h("p", null, fill(t.score, { score, total: answers.length })), h("button.primary", { onclick: () => done() }, c.continue)));
-  return score;
+  return { score, total: answers.length, answers };
 }
 
 // --------------------------------------------------------------- between days
@@ -142,13 +143,13 @@ export function feedback(): Promise<void> {
   });
 }
 
-export interface Scores { pre: number | null; post: number | null }
+export interface Scores { pre: QuizResult | null; post: QuizResult | null }
 export async function thanks(run: Run, scores: Scores, first: boolean, researcher: boolean): Promise<void> {
   const t = text.thanks;
   await ask<void>((done) => {
     const events = sessionEvents();
     return h("section.panel.thanks", null, h("h1", null, t.title), h("p", null, t.body),
-      scores.pre !== null && scores.post !== null && h("p.scores", null, fill(t.scores, { pre: scores.pre, post: scores.post, total: quizForms.B.items.length })),
+      scores.pre !== null && scores.post !== null && h("p.scores", null, fill(t.scores, { pre: scores.pre.score, post: scores.post.score, total: scores.post.total })),
       h("h2", null, t.habitsTitle), h("dl.habits", null, ...t.habits.map((x) => h("div", null, h("dt", null, x.attack), h("dd", null, x.habit)))),
       h("p.scammed", null, icon("call"), t.scammed), board(run, first),
       researcher && h("div.researcher", null, h("button", { onclick: () => {

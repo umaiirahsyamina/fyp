@@ -124,6 +124,19 @@ label small { color: var(--muted); font-weight: 400; font-size: 14px; }
 .badges .earned .medal { background: var(--amber); color: #1b1406; border: 0; }
 .badges .earned em { color: var(--good); }
 
+.results { width: min(820px, 100%); }
+.layer:has(> .results) { place-items: start center; }
+.layer:has(> .results) > * { margin-block: auto; }
+.results h2 { margin-top: 8px; }
+.results > p { color: #cfd6dc; }
+.results tbody th { color: var(--ink); font-size: 16px; font-weight: 600; }
+.results .status { display: inline-flex; gap: 8px; align-items: center; }
+.results .status.safe { color: var(--good); }
+.results .status.fooled { color: var(--bad); }
+.practise { display: grid; gap: 10px; }
+.practise li { background: var(--bg); border-radius: 10px; padding: 14px 18px; display: grid; gap: 4px; }
+.practise small { color: var(--muted); font-size: 14px; }
+
 .feedback { width: min(780px, 100%); }
 .scale-key { display: flex; justify-content: space-between; width: 260px; justify-self: end; font-size: 13px; color: var(--muted); margin-bottom: -10px; }
 .rate { display: grid; grid-template-columns: 1fr 260px; gap: 18px; align-items: center; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -169,6 +182,8 @@ tr.you td { color: var(--amber); font-weight: 700; }
   .facts-row div { padding: 12px 10px; }
   .facts-row dt { font-size: 13px; }
   .facts-row dd { font-size: 22px; }
+  .results .facts-row div { padding: 12px; display: grid; align-content: space-between; }
+  .results td, .results th { padding: 8px 5px; font-size: 14px; }
 }
 @media (max-width: 520px) { .badges, .habits, .join { grid-template-columns: 1fr; } .join button { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

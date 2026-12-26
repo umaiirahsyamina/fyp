@@ -135,6 +135,7 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
   if (option.report) track("reported", { scenarioId: s.id, channel: option.report });
   world.mode = "still";
   const proven = outcome !== "safe" || (await proveIt(game, s, flags, attempt));
+  game.run.checks.set(s.id, { outcome, proven });
   const earned = reward(outcome, attempt > 1, proven);
   day.digits.push(s.digit);
   day.xp += earned.xp;

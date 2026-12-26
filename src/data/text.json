@@ -285,6 +285,44 @@
     "openOptional": "Optional",
     "incomplete": "Please rate every statement before submitting. {n} still to answer."
   },
+  "results": {
+    "title": "Your results",
+    "intro": "How you did before and after the game, and what to practise next.",
+    "quizTitle": "Your quiz scores",
+    "before": "Before the game",
+    "after": "After the game",
+    "change": "Change",
+    "outOf": "{right}/{total}",
+    "up": "Your score went up after the game.",
+    "same": "Your score was the same both times.",
+    "down": "Your score went down after the game. The two quizzes ask different questions, so a small change is normal.",
+    "attacksTitle": "Which attacks fooled you",
+    "fooledBy": "Fooled you at least once: {attacks}.",
+    "fooledByNone": "None of the attacks you played fooled you.",
+    "attack": "Attack",
+    "inGame": "In the game",
+    "quizBefore": "Quiz before",
+    "quizAfter": "Quiz after",
+    "noQuestions": "–",
+    "status": {
+      "fooled": "Fooled you",
+      "partly": "Avoided, not reported",
+      "unproven": "Stopped, wrong evidence",
+      "safe": "Stopped safely",
+      "unfinished": "Not finished",
+      "notReached": "Not reached"
+    },
+    "practiseTitle": "What to practise",
+    "practiseNone": "Nothing stood out. You stopped every attack safely and got every question about them right. Keep these habits.",
+    "reasons": {
+      "fooled": "This attack fooled you in the game.",
+      "partly": "You avoided it in the game but did not report it.",
+      "unproven": "You stopped it in the game but chose the wrong evidence.",
+      "unfinished": "You did not finish this check in the game.",
+      "notReached": "You did not reach this check in the game.",
+      "quiz": "Quiz after the game: {right} of {total} right."
+    }
+  },
   "thanks": {
     "title": "Thank you for taking part",
     "body": "Your session is complete.",

@@ -68,7 +68,7 @@ over the file. Keep `subtitle` in `src/data/voice.json` the same as what is said
 | `src/core/` | Rules and scoring, the pausable clock, sound, settings, event log |
 | `src/world/` | The office and pantry (built in code), characters, movement |
 | `src/scenarios/` | Runs any scenario from `scenarios.json`, plus its 3D scenes |
-| `src/ui/` | HUD, menus, quiz, survey, ending, thank-you |
+| `src/ui/` | HUD, menus, quiz, survey, ending, personal results, thank-you |
 | `public/assets/` | Characters, poster, voices, sound effects |
 
 ## Before the study
@@ -76,6 +76,13 @@ over the file. Keep `subtitle` in `src/data/voice.json` the same as what is said
 - `src/data/text.json`: the consent sheet is a placeholder. The game asks for a name, so your ethics approval must cover that.
 - `src/data/quiz.json`: both quizzes are drafts to replace with validated items.
 - `src/data/survey.json`: the MEEGA+ items are placeholders.
+
+## The results page
+
+After the survey the player sees their own quiz scores, which attacks fooled them and what to practise.
+It comes last on purpose, so it cannot influence the second quiz or the survey. The wording is `results` in
+`src/data/text.json`; the advice for each attack is its `debrief.lesson` in `src/data/scenarios.json`.
+It lists every attack in `scenarios.json`, so a new one needs no change here.
 
 ## Collecting data
 
