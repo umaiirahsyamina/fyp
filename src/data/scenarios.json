@@ -1049,16 +1049,22 @@
               "tip": "After an attack, scammers pretend to be the recovery team. Get the VPN only from the place IT told you."
             },
             {
-              "id": "forward-text",
-              "label": "Forward the text to your team, so they can work too",
-              "outcome": "partly",
-              "tip": "You did not install it, but one of them might. Report it instead of passing it on."
-            },
-            {
               "id": "delete-text",
               "label": "Delete the text message and carry on",
               "outcome": "partly",
               "tip": "Deleting protects you. Reporting lets security warn everyone else."
+            },
+            {
+              "id": "report-text",
+              "label": "Report the text message to security",
+              "outcome": "safe",
+              "report": "security"
+            },
+            {
+              "id": "forward-text",
+              "label": "Forward the text to your team, so they can work too",
+              "outcome": "partly",
+              "tip": "You did not install it, but one of them might. Report it instead of passing it on."
             },
             {
               "id": "report-email",
@@ -1066,12 +1072,6 @@
               "next": "vpn",
               "penalty": 20,
               "notice": "False alarm: that email is genuine. Compare the senders and where each one sends you. −20 s"
-            },
-            {
-              "id": "report-text",
-              "label": "Report the text message to security",
-              "outcome": "safe",
-              "report": "security"
             }
           ]
         }

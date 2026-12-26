@@ -130,6 +130,10 @@ form.login button.field:hover { background: #eef4fb !important; }
 .device.login .dialogue-columns { background: #0f2d5e; border-radius: 12px; padding: 14px; }
 
 /* ransomware: the locked computer, the wall phone and the player's own phone */
+.scenario.ransom .side { padding: 12px; gap: 10px; }
+.scenario.ransom .flags li:not(.found, .hinted) { display: none; }
+.scenario.ransom .choice { min-height: 46px; padding-block: 8px; }
+.locked-files b { display: inline-block; }
 .device.ransom .device-body { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .device.ransom:is([data-view="note"], [data-view="offline"]) { background: #7d1512; color: #fff; }
 .device.ransom:is([data-view="note"], [data-view="offline"]) .device-body { grid-template: auto minmax(0, 1fr) / 210px minmax(0, 1fr); }
