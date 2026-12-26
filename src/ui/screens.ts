@@ -1,5 +1,5 @@
 /** screens.ts: the full-page screens before, between and after the two days. */
-import { leaderboard, sessionEvents, track, type Board } from "../core/analytics";
+import { leaderboard, sessionEvents, track, watchSaving, type Board } from "../core/analytics";
 import { say } from "../core/audio";
 import { background, clock } from "../core/clock";
 import { cleanNickname, formatTime, isValidName, isValidNickname, overallEnding, type DayResult } from "../core/rules";
@@ -135,7 +135,8 @@ export interface Scores { pre: number | null; post: number | null }
 export async function thanks(run: Run, scores: Scores, first: boolean, researcher: boolean): Promise<void> {
   const t = text.thanks;
   await ask<void>((done) => {
-    const events = sessionEvents();
+    const events = sessionEvents(), saving = h("p.saving", { role: "status" });
+    watchSaving((state) => { saving.className = `saving ${state}`; saving.textContent = state === "local" ? "" : t[state]; });
     return h("section.panel.thanks", null, h("h1", null, t.title), h("p", null, t.body),
       scores.pre !== null && scores.post !== null && h("p.scores", null, fill(t.scores, { pre: scores.pre, post: scores.post, total: 12 })),
       h("h2", null, t.habitsTitle), h("dl.habits", null, ...t.habits.map((x) => h("div", null, h("dt", null, x.attack), h("dd", null, x.habit)))),
@@ -144,6 +145,7 @@ export async function thanks(run: Run, scores: Scores, first: boolean, researche
         const link = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(events, null, 2)], { type: "application/json" })), download: `nexora-session-${new Date().toISOString().slice(0, 10)}.json` });
         link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       } }, t.download), h("small", null, fill(t.downloadNote, { n: events.length }))),
+      saving,
       h("div.row", null, h("button", { onclick: () => { clearOverlays(); message(t.title, t.closed); } }, t.close), h("button.primary", { onclick: () => done() }, t.playAgain)));
   });
 }

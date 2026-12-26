@@ -62,12 +62,12 @@ async function flow(world: World, game: Game): Promise<void> {
   const scores: Scores = { pre: null, post: null };
   let from = debug ? params.get("start") : null;
   backdrop(world);
-  if (from) { startSession("Debug"); unlockAudio(); }
+  if (from) { startSession("Debug", true); unlockAudio(); }
   else {
     const name = await consent();
     if (name === null) { message(text.consent.declinedTitle, text.consent.declinedBody); return; }
     unlockAudio();
-    startSession(name);
+    startSession(name, debug);
     await title();
     scores.pre = await quiz("A");
   }

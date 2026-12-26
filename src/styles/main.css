@@ -147,6 +147,10 @@ th { text-align: left; color: var(--muted); font-size: 14px; font-weight: 500; }
 td, th { padding: 8px 10px; border-bottom: 1px solid var(--line); }
 td:nth-child(n + 3), th:nth-child(n + 3) { text-align: right; }
 tr.you td { color: var(--amber); font-weight: 700; }
+.saving { margin: 14px 0 0; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--muted); }
+.saving.local { display: none; }
+.saving.saved { border-color: var(--good); }
+.saving.waiting { border-color: var(--amber); font-weight: 700; }
 .researcher { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: var(--muted); }
 
 .pause { width: min(420px, 100%); }

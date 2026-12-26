@@ -1,0 +1,4 @@
+{
+  "_readme": "resultsUrl is the web app address of the results sheet (see results-sheet/SETUP.md). Empty means results stay in each player's browser.",
+  "resultsUrl": ""
+}

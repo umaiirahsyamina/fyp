@@ -20,7 +20,7 @@
       "[Placeholder information sheet] You are invited to take part in a study about a game that teaches people to recognise social engineering attacks. The study is part of a Final Year Project at Universiti Putra Malaysia.",
       "[Placeholder] Taking part involves a short quiz, playing the game for about 20 minutes, a second short quiz and a feedback form. The whole session takes about 35 minutes.",
       "[Placeholder] The game is meant to feel tense. It has a countdown, alarms, sudden sounds, a heartbeat and flickering lights. You can turn these effects down under Pause, then Settings, or stop at any time.",
-      "[Placeholder] Your name is recorded with your quiz answers, in-game choices and feedback, so the researcher can link them to you. No email address or other contact detail is collected.",
+      "[Placeholder] Your name is recorded with your quiz answers, in-game choices, feedback and browser type, so the researcher can link them to you. They are saved online in a private Google Sheet that only the researcher can open. If you join the leaderboard, other players see your nickname, points and time. No email address or other contact detail is collected.",
       "[Placeholder] Taking part is voluntary. You may stop at any time by closing this page, without giving a reason.",
       "[Placeholder] Contact details of the researcher and supervisor go here."
     ],
@@ -287,6 +287,9 @@
   "thanks": {
     "title": "Thank you for taking part",
     "body": "Your session is complete.",
+    "saving": "Saving your answers… Please keep this page open.",
+    "saved": "Your answers are saved. You can close this page.",
+    "waiting": "Your answers are not saved yet. Please keep this page open and check your internet connection. We will keep trying.",
     "scores": "Security check before: {pre} / {total} · Incident report after: {post} / {total}",
     "habitsTitle": "Six habits to take with you",
     "habitsAttack": "Attack",

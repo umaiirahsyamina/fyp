@@ -53,27 +53,28 @@ over the file. Keep `subtitle` in `src/data/voice.json` the same as what is said
 | `src/world/` | The office and pantry (built in code), characters, movement |
 | `src/scenarios/` | Runs any scenario from `scenarios.json`, plus its 3D scenes |
 | `src/ui/` | HUD, menus, quiz, survey, ending, thank-you |
+| `results-sheet/` | The Google Sheet script that collects results, and how to set it up |
 | `public/assets/` | Characters, poster, voices, sound effects |
 
 ## Before the study
 
-- `src/data/text.json`: the consent sheet is a placeholder. The game asks for a name, so your ethics approval must cover that.
+- `src/data/text.json`: the consent sheet is a placeholder. The game asks for a name and saves results in Google Sheets, so your ethics approval must cover both.
 - `src/data/quiz.json`: both quizzes are drafts to replace with validated items.
 - `src/data/survey.json`: the MEEGA+ items are placeholders.
 
 ## Collecting data
 
-Without a server, events and the leaderboard stay in the player's own browser. Add
-`?researcher=1` to the address to get a download button on the thank-you screen.
+Every player's quiz answers, choices and feedback go to a private Google Sheet. Set it up once,
+in about 10 minutes, with [results-sheet/SETUP.md](results-sheet/SETUP.md), then put its web app
+address in `src/data/study.json`.
 
-To collect everything in one place, run the analytics server from the `server/` folder
-of the earlier `saerg` project, then build with its address:
-
-```
-VITE_API_URL=https://your-server.example npm run build
-```
-
-The server must also allow the address where the game is hosted.
+- The `Players` tab has one row per player, ready for SPSS or Excel. `Events` has everything they did.
+- An answer waits in the player's browser until the sheet confirms it. The thank-you screen says
+  when everything is saved.
+- `npm run dev` and `?debug=1` never send, so your own tests stay out of the study.
+- While the address is empty, results stay in each player's browser. `?researcher=1` adds a download
+  button to the thank-you screen.
+- Players must use the game on a normal web host. The preview link on claude.ai blocks sending.
 
 ## Testing links
 
