@@ -2,7 +2,7 @@
   "_readme": [
     "Voice ID: speaker, audio file (in public/assets/audio/voice/) and subtitle.",
     "The PA_, IT_ and SEC_ lines are announcements: the game plays one when an announcement in text.json or scenarios.json has the same words as its subtitle.",
-    "The voices were made with Kokoro, an open text-to-speech model (Apache-2.0). The recordings used before are in assets-source/voice-original/; copy them back over public/assets/audio/voice/ to use them again."
+    "The voices were made with Qwen3-TTS, an open text-to-speech model (Apache-2.0); see scripts/voices/README.md. The recordings used before are in assets-source/voice-original/; copy them back over public/assets/audio/voice/ to use them again."
   ],
   "lines": {
     "AIN_01": {

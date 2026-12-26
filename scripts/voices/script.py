@@ -1,0 +1,40 @@
+# id: what is said, with punctuation as the acting directions. The words match the subtitles.
+W={'AIN':('aina',''),'RAH':('rahman','phone'),'BNK':('faizal','phone'),'COU':('courier',''),'DAN':('daniel',''),'PA':('pa','pa'),'IT':('it','radio'),'SEC':('guard','radio')}
+T={
+'AIN_01':"Hey, settling in okay? Sorry, I have to run... my kid's school event.",
+'AIN_02':"IT is running a security drill tonight. If anything gets locked, just follow the instructions on screen.",
+'AIN_03':"And if something looks weird, report it to IT. That's what they're there for. See you tomorrow!",
+'AIN_04':"Heard you handled the drill really well. Not bad for day one!",
+'AIN_05':"You made it out. A couple of things got through, but... that's what drills are for. Let's go through them tomorrow.",
+'AIN_06':"Rough first day, huh? Don't worry, everyone gets caught by something. We'll go through it together tomorrow.",
+'RAH_01':"Hello, this is Inspector Rahman from Bukit Aman, Commercial Crime Investigation Department.",
+'RAH_02':"Your I.C. number has been linked to a money laundering case. A warrant for your arrest will be issued tonight.",
+'RAH_03':"Then you must cooperate fully. If you are innocent, you have nothing to worry about.",
+'RAH_04':"No! If you hang up, the warrant goes through immediately. This call is being recorded.",
+'RAH_05':"This case is confidential. Do not tell anyone. Not your family, not your colleagues. Understand?",
+'RAH_06':"I'm transferring you now to a Bank Negara officer. He will help protect your money.",
+'RAH_07':"Why did you hang up? This is very serious, you know!",
+'BNK_01':"Good evening, I'm Faizal from Bank Negara's security unit. Don't worry, I'm here to help you.",
+'BNK_02':"To protect your savings, we'll move them to a safe government account while the investigation is ongoing.",
+'BNK_03':"First, please confirm your full I.C. number for me.",
+'BNK_04':"I've just sent a tack to your phone. Read it to me, so I can verify the transfer.",
+'BNK_05':"The longer we wait, the more risk to your money. Quickly, please.",
+'BNK_06':"Thank you. Your money is safe now.",
+'BNK_07':"Okay, but if anything happens to your money, that's your own responsibility.",
+'COU_01':"Bro, sorry, sorry! Delivery for your manager, Aina.",
+'COU_02':"I forgot my access card in the van. Can hold the door for me? Quick ya, boss is waiting!",
+'COU_03':"Aiyo, it's in the van also. Just two minutes only, I put the boxes and go.",
+'COU_04':"Come on, my hands full lah! You want me to carry all this back down?",
+'COU_05':"Okay, okay, no need to call anyone. I'll go to reception.",
+'COU_06':"Thanks ah, you're a lifesaver!",
+'COU_07':"Eh... never mind lah.",
+'DAN_01':"Wah, you're the new intern? I'm Daniel, from Finance. Still stuck here also ah?",
+'DAN_02':"Crazy drill, right? Every year they do this.",
+'DAN_03':"Go on, type lah. Faster you finish, faster we can all go home.",
+'DAN_04':"Oh! Sorry, sorry. Old habit.",
+'DAN_05':"Haha, so serious ah.",
+'DAN_06':"Okay, I'm off. Good luck ya!",
+}
+import json
+for k,v in json.load(open('../../src/data/voice.json'))['lines'].items():
+    if k not in T:T[k]=v['subtitle'].replace('IT reminder:','IT reminder.').replace('All staff:','All staff.')

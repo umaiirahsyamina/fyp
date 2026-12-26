@@ -4,3 +4,7 @@ dist-share
 
 lab.html
 .env
+
+scripts/voices/vd/
+scripts/voices/base/
+scripts/voices/take/
