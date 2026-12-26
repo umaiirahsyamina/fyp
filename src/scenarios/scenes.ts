@@ -2,7 +2,7 @@
  * scenes.ts: what happens in the 3D world around each scenario. No rules here:
  * the runner calls these at fixed moments, and the game would still work without them.
  */
-import { sound } from "../core/audio";
+import { breachSound, sound } from "../core/audio";
 import { background, clock } from "../core/clock";
 import { PANTRY_X as P, type World } from "../world/world";
 
@@ -11,6 +11,8 @@ const DESK_SCREEN: [number, number, number] = [-1.74, 1.0, 0.82];
 const LAPTOP_SCREEN: [number, number, number] = [P + 0.12, 1.02, -0.85];
 
 export interface Scene {
+  /** When the scenario is announced, while the player is still walking around. */
+  arrive?(w: World): void;
   /** After the player uses the scenario's object, before its screen opens. */
   begin?(w: World): Promise<void>;
   /** When a node of the decision tree starts. */
@@ -19,6 +21,10 @@ export interface Scene {
   retry?(w: World): Promise<void> | void;
   end?(w: World, outcome: string): Promise<void> | void;
 }
+
+/** The other monitors that are already locked when the player gets to the desk. */
+const LOCKED = [1, 4, 0];
+function lockScreens(w: World): void { for (const i of LOCKED) w.infect(i); w.infect("mine"); }
 
 let stopRing = (): void => {};
 
@@ -69,6 +75,30 @@ export const scenes: Record<string, Scene> = {
       w.people.courier.at(0.25, 2.1, 1.45, 3.1).play("talk");
     },
     end(w) { w.glowing.clear(); w.badgeLight("#f0645a"); w.people.courier.show(false); w.closeDoors(); w.mode = "walk"; },
+  },
+  ransomware: {
+    arrive(w) {
+      sound("alarm", 0.3);
+      w.flicker();
+      background((async () => {
+        for (const i of LOCKED) { await clock.wait(650); w.infect(i); breachSound(); }
+        await clock.wait(650);
+        w.infect("mine");
+      })());
+    },
+    // The player can reach the desk before the last screen has turned.
+    begin: async (w) => { lockScreens(w); await sit(w); },
+    async node(w, id) {
+      const choosing = id === "tellIT";
+      for (const thing of ["wallPhone", "smartphone", "laptop"]) choosing ? w.glowing.add(thing) : w.glowing.delete(thing);
+      if (choosing) await standUp(w);
+      if (id === "reconnect") await sit(w);
+      if (id === "search") await w.glide(500, [-1.27, 0.76, 1.16]);
+      if (id === "call") await w.glide(500, [1.85, 1.35, 3.98]);
+    },
+    // A consequence cleans the screens when it ends.
+    retry: (w) => lockScreens(w),
+    end(w) { w.glowing.clear(); w.mode = "walk"; },
   },
   smishing: { begin: async (w) => { w.mode = "still"; await w.glide(500, [P + 0.3, 0.93, -0.5]); }, end: (w) => settle(w) },
   vishing: {

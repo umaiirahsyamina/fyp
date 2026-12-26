@@ -250,10 +250,10 @@ export class World {
   badgeLight(hex: string): void {
     this.lampOf(this.rooms.office.readerLight!).emissiveColor = Color3.FromHexString(hex);
   }
-  /** Turns one of the other office monitors red. */
-  infect(index: number): void {
-    const screen = this.rooms.office.screens[index];
-    if (!screen || !screen.material) return;
+  /** Turns an office monitor red: one of the others by number, or the player's own. */
+  infect(which: number | "mine"): void {
+    const screen = which === "mine" ? this.rooms.office.myScreen : this.rooms.office.screens[which];
+    if (!screen?.material || screen.metadata?.clean) return;
     screen.metadata = { clean: screen.material };
     screen.material = this.rooms.office.kit.painted("ransom screen", [520, 300], (c) => {
       c.fillStyle = "#c3231c"; c.fillRect(0, 0, 520, 300); c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 56px sans-serif"; c.fillText("LOCKED", 260, 215);
@@ -261,7 +261,7 @@ export class World {
     }, { glow: 1 });
   }
   cleanScreens(): void {
-    for (const s of this.rooms.office.screens) if (s.metadata?.clean) { s.material = s.metadata.clean; s.metadata = null; }
+    for (const s of [...this.rooms.office.screens, this.rooms.office.myScreen!]) if (s.metadata?.clean) { s.material = s.metadata.clean; s.metadata = null; }
   }
 
   // ---------------------------------------------------------------- objects

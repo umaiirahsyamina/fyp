@@ -53,6 +53,14 @@
 
 /* held upright */
 @media (max-width: 760px) and (orientation: portrait) {
+  .touch .device.ransom:is([data-view="note"], [data-view="offline"]) .device-body { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .touch .locked-files { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+  .touch .locked-files li { font-size: 11px; }
+  .touch .note { margin: 0 8px 8px; padding: 12px 14px; gap: 8px; font-size: 15px; align-content: start; }
+  .touch .note h2 { font-size: 20px; }
+  .touch .countdown strong { font-size: 28px; }
+  .touch .cards { padding: 10px; gap: 8px; }
+  .touch .cards article { padding: 10px 12px; font-size: 15px; }
   .touch .breach > div:last-child { display: none; }
   .touch .layer:has(> .scenario) { padding: 112px 6px 6px; }
   .touch:has(.banner:not([hidden])) .layer:has(> .scenario) { padding-top: 142px; }
@@ -85,6 +93,15 @@
 
 /* held sideways */
 @media (max-height: 520px) and (orientation: landscape) {
+  .touch .device.ransom:is([data-view="note"], [data-view="offline"]) .device-body { grid-template: auto minmax(0, 1fr) / 120px minmax(0, 1fr); }
+  .touch .locked-bar { padding: 5px 12px; font-size: 13px; }
+  .touch .locked-files { padding: 8px; gap: 6px; overflow: auto; }
+  .touch .locked-files li { font-size: 11px; }
+  .touch .note { margin: 8px 8px 8px 0; padding: 10px 14px; gap: 6px; font-size: 14px; align-content: start; }
+  .touch .note h2 { font-size: 18px; }
+  .touch .countdown strong { font-size: 24px; }
+  .touch .cards { padding: 8px; gap: 8px; }
+  .touch .cards article { padding: 8px 12px; font-size: 14px; gap: 4px; }
   .touch .hint { top: 8px; right: 262px; }
   .touch .notice { top: 60px; }
   .touch .banner { max-width: none; }

@@ -173,7 +173,12 @@
     "PA_LOCKDOWN": {
       "speaker": "PA",
       "file": "PA_LOCKDOWN.mp3",
-      "subtitle": "Security lockdown in effect. A breach is suspected. Staff must pass three security checks to release the exit code."
+      "subtitle": "Security lockdown in effect. A breach is suspected. Staff must pass all security checks to release the exit code."
+    },
+    "PA_RANSOM": {
+      "speaker": "PA",
+      "file": "PA_RANSOM.mp3",
+      "subtitle": "Warning. Computers on this floor are being locked, one after another. Check your screen now."
     },
     "PA_TWO_MINUTES": {
       "speaker": "PA",
@@ -229,6 +234,16 @@
       "speaker": "Security radio",
       "file": "SEC_EXIT.mp3",
       "subtitle": "Thanks, all of today's checks are done. Enter the exit code on the keypad by the exit door."
+    },
+    "SEC_RANSOM_ASK": {
+      "speaker": "Security desk",
+      "file": "SEC_RANSOM_ASK.mp3",
+      "subtitle": "Security desk. I can see screens going red on your floor. What happened?"
+    },
+    "SEC_RANSOM_THANKS": {
+      "speaker": "Security desk",
+      "file": "SEC_RANSOM_THANKS.mp3",
+      "subtitle": "Good, unplugging it stopped it spreading. We are closing all portals to outside access. The VPN steps will come to your staff email, and nowhere else."
     },
     "IT_EXIT": {
       "speaker": "IT",

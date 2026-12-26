@@ -13,6 +13,8 @@ export interface Room {
   doors: Record<string, Door>;
   /** Other people's monitors, which turn red in the USB scene. */
   screens: Mesh[];
+  /** The player's own monitor. */
+  myScreen?: Mesh;
   /** Ceiling light panels, dimmed in the lockdown. */
   glow: StandardMaterial[];
   beacon?: { node: TransformNode; bulb: Mesh };

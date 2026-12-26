@@ -36,13 +36,13 @@ export async function fade(to: number, ms: number): Promise<void> {
 export function setFade(to: number): void { $("fade").replaceChildren(); $("fade").style.opacity = String(to); }
 
 /** The exit keypad. Resolves true with the right code, false when the player steps away. */
-export function keypad(title: string, isCode: (typed: string) => boolean, words: { ready: string; wrong: string; clear: string; enter: string; leave: string }): Promise<boolean> {
+export function keypad(title: string, length: number, isCode: (typed: string) => boolean, words: { ready: string; wrong: string; clear: string; enter: string; leave: string }): Promise<boolean> {
   return clock.task<boolean>((done) => {
     let typed = "";
     const slots = h("div.slots.large"), message = h("p", { role: "status" }, words.ready);
-    const draw = () => slots.replaceChildren(...[0, 1, 2].map((i) => h(typed[i] ? "span.typed" : "span", null, typed[i] ?? "")));
+    const draw = () => slots.replaceChildren(...Array.from({ length }, (_, i) => h(typed[i] ? "span.typed" : "span", null, typed[i] ?? "")));
     const press = (key: string) => {
-      if (/^\d$/.test(key) && typed.length < 3) typed += key;
+      if (/^\d$/.test(key) && typed.length < length) typed += key;
       else if (key === "back") typed = typed.slice(0, -1);
       else if (key === "clear") typed = "";
       else if (key === "enter") {
