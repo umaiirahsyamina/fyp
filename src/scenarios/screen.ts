@@ -4,6 +4,7 @@
  * from the scenario's own content; the side panel (red flags and choices) is the same for all.
  */
 import { clock } from "../core/clock";
+import { tr } from "../core/language";
 import { fill, text, voices, type ChatMessage, type Option, type RedFlag, type Scenario, type StoryNode } from "../data/types";
 import { h, icon } from "../ui/dom";
 import { show } from "../ui/overlay";
@@ -103,7 +104,7 @@ export class ScenarioScreen {
   private item(atDropBox: boolean): void {
     const c = this.s.content;
     this.body.replaceChildren(...(atDropBox
-      ? [h("div.dropbox-art", null, h("span"), h("b", null, "IT DROP BOX")), h("h2", null, c.dropboxTitle), h("p", null, c.dropboxText)]
+      ? [h("div.dropbox-art", null, h("span"), h("b", null, tr("IT DROP BOX"))), h("h2", null, c.dropboxTitle), h("p", null, c.dropboxText)]
       : [h("div.usb-art", null, h("span.plug"), h("span.stick", null, h("span.usb-label", { "data-anchor": "item-label" }, c.label))),
         h("p.thought", null, c.thought),
         h("dl", null, ...c.facts.map((f: { id: string; label: string; value: string }) => h("div", { "data-anchor": f.id }, h("dt", null, f.label), h("dd", null, f.value))))]));

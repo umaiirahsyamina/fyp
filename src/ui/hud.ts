@@ -1,27 +1,32 @@
 /** hud.ts: everything shown over the 3D view while playing. */
+import { onLanguage } from "../core/language";
 import { fill, text } from "../data/types";
 import { RULES, formatTime, type Day } from "../core/rules";
 import { $, h, icon } from "./dom";
 
 const t = text.hud;
+/** A label that is drawn once and follows the language. */
+const labels: [HTMLElement, () => string][] = [];
+const label = <T extends HTMLElement>(e: T, words: () => string): T => { labels.push([e, words]); return e; };
 const el = {
   timer: h("div.timer"), code: h("div.slots"), breach: h("div.bars"), xp: h("strong"),
   objectiveTop: h("small"), objective: h("p"), hint: h("button.hint", { id: "hint-button" }),
   prompt: h("div.prompt", { hidden: true }), cross: h("div.cross"), notice: h("div.notice", { role: "status" }), banner: h("div.banner", { hidden: true }),
-  clickToLook: h("div.click-to-look", { hidden: true }, h("b", null, text.world.clickToLook), text.world.clickToLookHint),
+  clickToLook: h("div.click-to-look", { hidden: true }, label(h("b"), () => text.world.clickToLook), label(h("span"), () => text.world.clickToLookHint)),
 };
-const status = h("section.hud-box.status", { id: "hud-status" }, h("div", null, h("small", null, t.timerLabel), el.timer), h("div", null, h("small", null, t.exitCodeLabel), el.code));
+const status = h("section.hud-box.status", { id: "hud-status" }, h("div", null, label(h("small"), () => t.timerLabel), el.timer), h("div", null, label(h("small"), () => t.exitCodeLabel), el.code));
 const objective = h("section.hud-box.objective", { id: "hud-objective" }, el.objectiveTop, el.objective);
-const right = h("section.hud-box.breach", { id: "hud-breach" }, h("div", null, h("small", null, t.breachLabel), el.breach), h("div", null, h("small", null, t.xpLabel), el.xp));
+const right = h("section.hud-box.breach", { id: "hud-breach" }, h("div", null, label(h("small"), () => t.breachLabel), el.breach), h("div", null, label(h("small"), () => t.xpLabel), el.xp));
 
 export const hud = {
   onHint: () => {},
   onUse: () => {},
   build(): void {
-    $("hud").append(status, objective, right, el.hint, h("div.controls", null, t.controls), el.cross, el.prompt, el.notice, el.banner, el.clickToLook);
+    $("hud").append(status, objective, right, el.hint, label(h("div.controls"), () => t.controls), el.cross, el.prompt, el.notice, el.banner, el.clickToLook);
     el.cross.append(icon("hand", 26));
     el.hint.onclick = () => hud.onHint();
     el.prompt.addEventListener("click", () => hud.onUse());
+    onLanguage(() => { for (const [e, words] of labels) e.textContent = words(); });
     hud.show(false);
   },
   show(on: boolean): void { $("hud").hidden = !on; },

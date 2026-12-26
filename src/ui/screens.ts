@@ -1,6 +1,7 @@
 /** screens.ts: the full-page screens before, between and after the two days. */
 import { leaderboard, sessionEvents, track, type Board } from "../core/analytics";
 import { say } from "../core/audio";
+import { language, setLanguage, tr, type Language } from "../core/language";
 import { background, clock } from "../core/clock";
 import { cleanNickname, formatTime, isValidName, isValidNickname, overallEnding, type DayResult } from "../core/rules";
 import { fill, quizForms, scenarios, survey, text, dayInfo } from "../data/types";
@@ -13,17 +14,27 @@ const facts = (...rows: [string, string][]): HTMLElement => h("dl.facts-row", nu
 const attackNames = (ids: string[]): string[] => ids.map((id) => scenarios.find((s) => s.id === id)?.title ?? id);
 
 // --------------------------------------------------------------------- before
-/** Returns the name, or null if the person does not agree. */
-export function consent(): Promise<string | null> {
+/** Returns the name, or null if the person does not agree. The language is chosen here, before anything is recorded. */
+export async function consent(): Promise<string | null> {
+  for (let typed = "", again = false; ; again = true) {
+    const answer = await consentSheet(typed, again);
+    if (!answer || "agreed" in answer) return answer && answer.agreed;
+    typed = answer.typed;
+    setLanguage(answer.language);
+  }
+}
+const LANGUAGES: [Language, string][] = [["en", "English"], ["ms", "Bahasa Melayu"]];
+function consentSheet(typed: string, changed: boolean): Promise<{ agreed: string } | { language: Language; typed: string } | null> {
   const t = text.consent;
-  return ask<string | null>((done) => {
-    const box = h("input", { type: "checkbox", id: "agree-box" }), name = h("input", { id: "name", type: "text", maxLength: 40, autocomplete: "off", "aria-describedby": "name-hint" });
+  return ask((done) => {
+    const box = h("input", { type: "checkbox", id: "agree-box" }), name = h("input", { id: "name", type: "text", value: typed, maxLength: 40, autocomplete: "off", "aria-describedby": "name-hint" });
     const error = h("p.bad", { id: "name-hint", role: "status" }), go = h("button.primary", { type: "submit", disabled: true }, t.agree);
     const check = () => { go.disabled = !(box.checked && isValidName(name.value)); };
     box.onchange = check;
     name.oninput = () => { error.textContent = ""; check(); };
     name.onblur = () => { error.textContent = name.value && !isValidName(name.value) ? t.codeError : ""; };
-    return h("form.panel.consent", { onsubmit: (e: Event) => { e.preventDefault(); done(name.value.trim()); } },
+    return h("form.panel.consent", { onsubmit: (e: Event) => { e.preventDefault(); done({ agreed: name.value.trim() }); } },
+      h("div.languages", { role: "group", "aria-label": "Language / Bahasa" }, ...LANGUAGES.map(([to, label]) => h("button", { type: "button", lang: to, "aria-pressed": String(to === language()), "data-focus": changed && to === language(), onclick: () => { if (to !== language()) done({ language: to, typed: name.value }); } }, label))),
       h("h1", null, t.title), h("div.sheet", { tabIndex: 0 }, ...t.paragraphs.map((p) => h("p", null, p))),
       h("label.tick", null, box, t.checkbox), h("label.name", null, t.codeLabel, name, h("small", null, t.codeHint)), error,
       h("div.row", null, h("button.quiet", { type: "button", onclick: () => done(null) }, t.decline), go));
@@ -85,7 +96,7 @@ export function badgeGrid(run: Run, finished: boolean): HTMLElement {
   const b = text.badges, all = [...scenarios.map((s) => [s.badge, `${s.title}: ${b.scenarioHow.toLowerCase()}`]), ...[b.cleanEscape, b.speedEscaper, b.reporter].map((x) => [x.name, x.how])] as [string, string][];
   return h("ul.badges", null, ...all.map(([name, how]) => {
     const has = run.badges.has(name);
-    return h("li", { className: has ? "earned" : "" }, h("span.medal", null, icon(BADGE_ICONS[name]!, 28)), h("b", null, name), h("small", null, how), h("em", null, has ? text.hud.badgeEarned : finished ? text.hud.badgeMissed : text.hud.badgeLocked));
+    return h("li", { className: has ? "earned" : "" }, h("span.medal", null, icon(BADGE_ICONS[name]!, 28)), h("b", null, tr(name)), h("small", null, how), h("em", null, has ? text.hud.badgeEarned : finished ? text.hud.badgeMissed : text.hud.badgeLocked));
   }));
 }
 

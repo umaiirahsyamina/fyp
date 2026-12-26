@@ -32,6 +32,19 @@ The game detects a touch screen: left thumb walks, right thumb looks, a tap uses
 It works upright or sideways. To try your own copy on a phone on the same Wi-Fi, run
 `npm run dev -- --host` and open the Network address it prints.
 
+## Languages
+
+The first screen lets the player choose English or Bahasa Melayu. To open the game in Malay, add
+`?lang=ms` to the address (`?lang=en` for English). The choice is recorded with the results as the
+event `language_set`. The voices stay in English; their subtitles are in Malay.
+
+`src/data/ms.json` lists each English sentence with its Malay. To correct a translation, change the
+text on the right. After changing or adding English wording, run `npm run check:malay`: it lists
+what has no Malay yet. Until it has, the game shows the English.
+
+The Malay survey is a direct translation, not a validated one. For the SUS there is a published,
+validated Malay version for mobile apps (SKAMA): https://humanfactors.jmir.org/2018/2/e10308
+
 ## Tension
 
 `src/core/tension.ts` turns time left, breaches and hesitation into one level that drives the
@@ -51,6 +64,7 @@ over the file. Keep `subtitle` in `src/data/voice.json` the same as what is said
 | Folder | What is in it |
 |---|---|
 | `src/data/` | All wording: scenarios, quizzes, survey, voice subtitles, screen text |
+| `src/data/ms.json` | The Bahasa Melayu wording |
 | `src/core/` | Rules and scoring, the pausable clock, sound, settings, event log |
 | `src/world/` | The office and pantry (built in code), characters, movement |
 | `src/scenarios/` | Runs any scenario from `scenarios.json`, plus its 3D scenes |

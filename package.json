@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "build:share": "npm run build && node scripts/pack.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:malay": "node scripts/check-malay.mjs"
   },
   "dependencies": { "@babylonjs/core": "9.36.0", "@babylonjs/loaders": "9.36.0" },
   "devDependencies": { "typescript": "^6.0.3", "vite": "^8.3.8", "vitest": "^5.1.0" }
