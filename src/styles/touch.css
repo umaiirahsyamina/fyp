@@ -54,6 +54,8 @@
 /* held upright */
 @media (max-width: 760px) and (orientation: portrait) {
   .touch .breach > div:last-child { display: none; }
+  .touch .banner { flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+  .touch .banner:has(button) span { order: 1; flex: 1 0 100%; }
   .touch .layer:has(> .scenario) { padding: 112px 6px 6px; }
   .touch:has(.banner:not([hidden])) .layer:has(> .scenario) { padding-top: 142px; }
   .touch .scenario, .touch .scenario.chat, .touch .scenario.call, .touch .scenario.dialogue { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; height: 100%; max-height: none; }
@@ -113,3 +115,5 @@
   .touch .keys button { min-height: 50px; }
   .touch .big-number, .touch .huge { font-size: 60px; }
 }
+/* On the narrowest phones the label goes, so that the breach meter does not cover the last digit of the code. */
+@media (max-width: 380px) { .touch #hud .breach small { display: none; } .touch .hud-box.breach { padding-block: 17px; } }

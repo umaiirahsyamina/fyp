@@ -166,6 +166,8 @@ tr.you td { color: var(--amber); font-weight: 700; }
   .rate { grid-template-columns: 1fr; gap: 6px; }
   .scale-key { justify-self: stretch; width: 100%; }
   .missed-flags ul { columns: 1; }
+  .facts-row div { padding: 12px 10px; }
+  .facts-row dt { font-size: 13px; }
   .facts-row dd { font-size: 22px; }
 }
 @media (max-width: 520px) { .badges, .habits, .join { grid-template-columns: 1fr; } .join button { margin-top: 0; } }
