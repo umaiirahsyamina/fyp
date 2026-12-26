@@ -3,6 +3,7 @@ import { track } from "./core/analytics";
 import { announce, chime, say, sound, stopSounds, speaking } from "./core/audio";
 import { Interrupt, background, clock } from "./core/clock";
 import { Day, RULES, bonusBadges, finishDay, overallEnding, type DayResult } from "./core/rules";
+import type { Check } from "./core/results";
 import { dayInfo, fill, scenarios, text } from "./data/types";
 import { Flags } from "./scenarios/flags";
 import { runScenario } from "./scenarios/runner";
@@ -21,6 +22,8 @@ export class Run {
   badges = new Set<string>();
   firstTrySafe = 0;
   flagsFound = new Map<string, Set<string>>();
+  /** How each finished check ended, for the results page. */
+  checks = new Map<string, Check>();
   get xp(): number { return this.days.reduce((n, d) => n + d.xp, 0); }
   get breaches(): number { return this.days.reduce((n, d) => n + d.breaches, 0); }
   get timeUsed(): number { return this.days.reduce((n, d) => n + d.timeUsed, 0); }
