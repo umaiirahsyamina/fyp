@@ -225,6 +225,7 @@ function cubicle(room: Room, desk: TransformNode, isMine: boolean): void {
   for (let r = 0; r < 4; r++) kit.box([0.022, 0.006, 0.39], [0.455 + r * 0.03, 0.752, 0.06], isMine ? kit.color("#d9dedc", 0.1) : kit.color("#48545b", 0.1), { parent: computer, r: 0.002 });
   kit.box([0.095, 0.025, 0.06], [0.52, 0.735, 0.36], frame, { parent: computer, r: 0.012 });
   if (isMine) {
+    room.myScreen = screen;
     room.things.push({ id: "laptop", prompt: "Use computer", node: computer, reach: 0.4 });
   } else {
     kit.keep(screen);

@@ -1,9 +1,9 @@
 /**
  * screen.ts: what the player sees while handling an attack: the mail program, the
- * chat, the phone call, the login page, the courier's dialogue. Each builds its picture
+ * chat, the phone call, the login page, the courier's dialogue, the locked computer. Each builds its picture
  * from the scenario's own content; the side panel (red flags and choices) is the same for all.
  */
-import { clock } from "../core/clock";
+import { background, clock } from "../core/clock";
 import { fill, text, voices, type ChatMessage, type Option, type RedFlag, type Scenario, type StoryNode } from "../data/types";
 import { h, icon } from "../ui/dom";
 import { show } from "../ui/overlay";
@@ -49,8 +49,38 @@ export class ScenarioScreen {
       case "dialogue": if (!this.log.isConnected) this.body.replaceChildren(
         h("header", null, h("h2", null, c.title)), h("div.dialogue-columns", null, this.log, observations(c))); break;
       case "login": this.login(nodeId === "decide" || nodeId === "facing"); break;
+      case "ransom": this.ransom(node.view!); break;
     }
     this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  /** The locked computer, the wall phone, and the player's own phone. */
+  private ransom(view: string): void {
+    const c = this.s.content;
+    if (view === "note" || view === "offline") {
+      const n = c.note, time = h("strong"), online = view === "note";
+      this.body.replaceChildren(
+        h("header.locked-bar", null, h("b", null, c.desktop), h("span", { className: online ? "on" : "" }, online ? c.online : c.offline)),
+        h("ul.locked-files", { "data-anchor": "ransom-files" }, ...c.files.map((f: string) => h("li", null, icon("lock", 26), h("span", null, f, h("b", null, c.extension))))),
+        h("section.note", null, h("h2", null, icon("lock", 30), n.title), ...n.lines.map((l: { id: string; text: string }) => h("p", { "data-anchor": l.id }, l.text)),
+          h("p.countdown", { "data-anchor": "ransom-timer" }, n.timerLabel, " ", time)));
+      this.countdown(time, n.seconds);
+    } else if (view === "call") {
+      this.body.replaceChildren(h("header.wall-phone", null, icon("call", 30), h("div", null, h("b", null, c.call.title), h("small", null, c.call.status))), this.log);
+    } else if (view === "search") {
+      this.body.replaceChildren(h("header.browser-bar", null, h("span.address", null, c.search.address)),
+        h("div.cards", null, ...c.search.results.map((r: Record<string, string>) => h("article", null, h("small", null, r.tag), h("h3", null, r.title), h("p", null, r.text)))));
+    } else {
+      const m = c.messages;
+      this.body.replaceChildren(h("header.browser-bar", null, h("b", null, m.heading)),
+        h("div.cards", null, ...m.list.map((x: Record<string, string>) => h("article", null, h("small", null, x.kind),
+          h("h3", { "data-anchor": x.fromAnchor }, x.from, h("span", null, x.address)), h("p", null, x.text), x.link && h("p.bubble.link", { "data-anchor": x.linkAnchor }, x.link)))));
+    }
+  }
+  private countdown(box: HTMLElement, seconds: number): void {
+    const two = (n: number) => String(n).padStart(2, "0"), draw = () => { box.textContent = `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`; };
+    draw();
+    background((async () => { do { await clock.wait(1000); seconds--; draw(); } while (box.isConnected && seconds > 0); })());
   }
 
   private inbox(): void {
