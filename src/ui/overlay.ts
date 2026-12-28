@@ -36,7 +36,7 @@ export async function fade(to: number, ms: number): Promise<void> {
 export function setFade(to: number): void { $("fade").replaceChildren(); $("fade").style.opacity = String(to); }
 
 /** The exit keypad. Resolves true with the right code, false when the player steps away. */
-export function keypad(title: string, length: number, isCode: (typed: string) => boolean, words: { ready: string; wrong: string; clear: string; enter: string; leave: string }): Promise<boolean> {
+export function keypad(title: string, length: number, isCode: (typed: string) => boolean, words: { ready: string; wrong: string; clear: string; enter: string; leave: string }, clues: () => HTMLElement, onWrong: () => void): Promise<boolean> {
   return clock.task<boolean>((done) => {
     let typed = "";
     const slots = h("div.slots.large"), message = h("p", { role: "status" }, words.ready);
@@ -47,7 +47,7 @@ export function keypad(title: string, length: number, isCode: (typed: string) =>
       else if (key === "clear") typed = "";
       else if (key === "enter") {
         if (isCode(typed)) { sound("door"); done(true); return; }
-        message.textContent = words.wrong; message.className = "bad"; typed = "";
+        message.textContent = words.wrong; message.className = "bad"; typed = ""; onWrong();
         slots.classList.remove("shake"); void slots.offsetWidth; slots.classList.add("shake");
       }
       draw();
@@ -55,7 +55,7 @@ export function keypad(title: string, length: number, isCode: (typed: string) =>
     const keys = h("div.keys", null, ...["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => h("button", { onclick: () => press(k) }, k)),
       h("button.word", { onclick: () => press("clear") }, words.clear), h("button", { onclick: () => press("0") }, "0"), h("button.word.go", { onclick: () => press("enter") }, words.enter));
     draw();
-    const close = show(h("section.panel.keypad", { role: "dialog", "aria-label": title }, h("h2", null, title), slots, message, keys, h("button.quiet", { onclick: () => done(false) }, words.leave)));
+    const close = show(h("section.panel.keypad", { role: "dialog", "aria-label": title }, h("h2", null, title), h("div.pad", null, slots, message, keys), h("div.riddles", null, clues(), h("button.quiet", { onclick: () => done(false) }, words.leave))));
     const onKey = (e: KeyboardEvent) => {
       if (clock.paused) return;
       if (/^\d$/.test(e.key)) press(e.key);

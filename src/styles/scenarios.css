@@ -6,24 +6,32 @@ body:has(#stage .tooltip) .objective { visibility: visible; }
 .device { border-radius: 12px; overflow: hidden; background: #fff; color: #1c2429; min-height: 0; }
 .device-body { height: 100%; overflow: auto; }
 .side { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
-.flags { display: grid; gap: 10px; }
-.flags .inspect { width: 100%; }
-.flags .inspect kbd { margin-left: auto; }
-.flags .inspect[aria-pressed="true"] { background: var(--amber); color: #1b1406; border-color: var(--amber); }
-.inspect-help { color: var(--amber); font-size: 14px; }
-.flags ul { display: grid; gap: 7px; font-size: 14px; line-height: 1.35; }
-.flags li { display: flex; gap: 8px; color: #8b98a3; }
-.flags li.found { color: var(--ink); } .flags li.found svg { color: var(--good); }
-.flags li.hinted { color: var(--ink); } .flags li.hinted svg { color: var(--amber); }
-.flags em { font: 600 13px var(--ui); color: var(--amber); }
 .options { display: grid; gap: 9px; margin-top: auto; }
 .choice { justify-content: flex-start; text-align: left; font-weight: 500; line-height: 1.3; padding: 11px 13px; min-height: 52px; }
 
-body.inspecting [data-anchor] { cursor: help; }
-body.inspecting .scenario .device { box-shadow: 0 0 0 3px var(--amber); }
-body.inspecting [data-anchor]:hover { outline: 2px dashed #b26a00; outline-offset: 3px; }
-[data-anchor].found { background: #ffd98a !important; color: #1c2429 !important; border-radius: 4px; }
-[data-anchor].hinted { outline: 3px solid var(--amber) !important; outline-offset: 3px; border-radius: 4px; }
+/* marking what gave the attack away */
+.markable { cursor: pointer; }
+.markable:is(:hover, :focus-visible) { outline: 2px dashed #b26a00 !important; outline-offset: 3px; border-radius: 4px; }
+.marked { background: #ffd98a !important; color: #1c2429 !important; border-radius: 4px; outline: 3px solid #b26a00 !important; outline-offset: 1px; }
+.marked :is(b, small, dt, dd, span, svg, strong) { color: #1c2429 !important; }
+.hinted { outline: 3px dashed var(--amber) !important; outline-offset: 3px; border-radius: 4px; }
+.marking .device { box-shadow: 0 0 0 3px var(--amber); }
+.marking .device :is(.mail-tools, .chat-head > svg:last-child) { visibility: hidden; }
+.marking .link-preview { display: block !important; }
+.marking .options { margin-top: 0; gap: 14px; }
+.marking .options .bad ul { display: grid; gap: 6px; margin-top: 6px; color: var(--ink); font-size: 15px; }
+.marking .count { color: var(--muted); }
+
+/* things the player can use beside the picture */
+.device { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 12px; background: #10171d; color: var(--ink); border-top: 1px solid var(--line); }
+.tiles:empty { display: none; }
+.tiles .quiet { align-self: center; }
+.tiles:not(:has(.tile)) { padding: 5px; }
+.tile { flex-direction: column; gap: 5px; font-size: 14px; font-weight: 500; min-width: 104px; min-height: 66px; padding: 8px 12px; }
+.scenario.alone { grid-template-columns: minmax(0, 1fr); width: min(980px, 100%); }
+.scenario.alone .side { display: none; }
+.scenario.alone:is(.chat, .call) { grid-template-columns: 390px; }
 
 /* NexMail */
 .device.email .device-body { display: grid; grid-template: 50px minmax(0, 1fr) / 250px minmax(0, 1fr); overflow: hidden; }
@@ -37,8 +45,8 @@ body.inspecting [data-anchor]:hover { outline: 2px dashed #b26a00; outline-offse
 .mail-row.unread b::after { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #1f78c8; margin-left: 7px; }
 .mail-row:hover:not(:disabled) { background: #dbe4e9; }
 .mail-row[aria-current="true"] { background: #fff !important; }
-.mail-pane { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.mail-tools { display: flex; gap: 8px; padding: 8px 18px; border-bottom: 1px solid #d9e0e4; }
+.mail-pane { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.mail-tools { flex-wrap: wrap; display: flex; gap: 8px; padding: 8px 18px; border-bottom: 1px solid #d9e0e4; }
 .mail-tools button { background: #fff; color: #1c2429; border-color: #b9c4ca; font-size: 15px; font-weight: 500; }
 .mail-tools button:hover:not(:disabled) { background: #eef2f4; }
 .mail { padding: 22px 30px; overflow: auto; display: grid; gap: 15px; align-content: start; justify-items: start; font-size: 17px; }
@@ -48,8 +56,9 @@ body.inspecting [data-anchor]:hover { outline: 2px dashed #b26a00; outline-offse
 .avatar { width: 38px; height: 38px; border-radius: 50%; background: #17465a; color: #fff; display: grid; place-items: center; font-weight: 700; }
 .cta { background: #1f78c8; border-color: #1f78c8; color: #fff; }
 .cta:hover:not(:disabled) { background: #1a66ab; border-color: #1a66ab; }
-.link-preview { position: absolute; bottom: 0; background: #1c2429; color: #fff; font: 500 14px var(--mono); padding: 7px 14px; border-radius: 6px; }
-.mail { position: relative; }
+.link-preview { background: #1c2429; color: #fff; font: 500 14px/21px var(--mono); padding: 6px 18px; overflow-wrap: anywhere; }
+.link-tip:has(+ .link-preview:not([hidden])), .marking .link-tip:has(+ .link-preview) { display: none; }
+.link-tip { color: #566771; font-size: 14px; padding: 6px 18px; border-top: 1px solid #e3e8ea; }
 
 /* the fake portal */
 .device.email[data-view="portal"] .device-body { display: block; overflow: auto; }
@@ -64,7 +73,7 @@ body.inspecting [data-anchor]:hover { outline: 2px dashed #b26a00; outline-offse
 
 /* USB drive */
 .device.item { background: #28323a; color: var(--ink); }
-.device.item .device-body { display: grid; align-content: center; justify-items: center; gap: 22px; padding: 26px; text-align: center; }
+.device.item .device-body { display: grid; align-content: safe center; justify-items: center; gap: 22px; padding: 26px; text-align: center; }
 .usb-art { display: flex; align-items: center; transform: rotate(-4deg); }
 .usb-art .plug { width: 78px; height: 74px; background: #c9d0d4; border-radius: 5px 0 0 5px; border: 4px solid #aab3b8; }
 .usb-art .stick { width: min(420px, 55vw); height: 128px; background: #f0bf2c; border-radius: 10px 22px 22px 10px; display: grid; place-items: center; box-shadow: inset 0 -14px 0 #d49f16, 0 18px 30px #0007; }
@@ -73,23 +82,32 @@ body.inspecting [data-anchor]:hover { outline: 2px dashed #b26a00; outline-offse
 .device.item dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(660px, 100%); }
 .device.item dl div { background: #1a2129; border-radius: 9px; padding: 12px; }
 .device.item dt { color: var(--muted); font-size: 14px; } .device.item dd { font-weight: 600; }
-.found dt { color: #4a3a12 !important; }
+.dropbox { display: grid; grid-template-columns: auto minmax(0, 380px); gap: 40px; align-items: center; }
+.dropbox > div { display: grid; justify-items: center; gap: 14px; }
+.report { background: #fdfcf7; color: #1c2429; border-radius: 8px; padding: 22px 26px; display: grid; gap: 13px; text-align: left; }
+.report label { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+.report select { font: 400 16px var(--ui); padding: 10px; min-height: 44px; border: 1px solid #aeb9bf; border-radius: 7px; background: #fff; color: #1c2429; width: 100%; }
 .dropbox-art { width: 220px; height: 210px; background: #2a62b8; border-radius: 12px; display: grid; align-content: center; justify-items: center; gap: 26px; font-size: 24px; color: #fff; }
 .dropbox-art span { width: 150px; height: 18px; border-radius: 6px; background: #0c1c36; }
 
 /* phone: chat and call */
 .scenario.chat, .scenario.call { grid-template-columns: 390px 330px; justify-content: center; }
 .device.chat, .device.call { border: 10px solid #0a0e11; border-radius: 34px; }
-.device.chat .device-body { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: #ece5dc; }
+.device.chat .device-body { display: flex; flex-direction: column; overflow: hidden; background: #ece5dc; }
 .chat-head { display: flex; align-items: center; gap: 12px; background: #0f5e54; color: #fff; padding: 12px 16px; }
 .chat-head .avatar { background: #c8d0d3; color: #6a767d; } .chat-head small { display: block; font-size: 14px; opacity: 0.9; }
-.chat-head.found { border-radius: 0; }
+.chat-head { cursor: pointer; } .chat-head > svg:last-child { margin-left: auto; stroke-width: 4; }
+.chat-menu { background: #fff; padding: 12px 16px 0; border-bottom: 1px solid #c9d0d3; font-size: 15px; }
+.chat-menu .tiles { background: none; border: 0; color: inherit; padding: 10px 0 12px; } .chat-menu .tile { background: #fff; color: #1c2429; min-width: 96px; }
+.chat-menu .tile:hover { background: #eef2f4; }
+.system { align-self: center; background: #fdf4c8; color: #54492b; border-radius: 8px; padding: 5px 12px; font-size: 13px; }
+.pay { flex: 1; padding: 40px 26px; display: grid; gap: 16px; align-content: start; background: #fff; }
 .log { overflow: auto; display: flex; flex-direction: column; gap: 9px; }
-.chat .log { padding: 16px 14px; }
+.chat .log { padding: 16px 14px; flex: 1; }
 .bubble { background: #fff; color: #1c2429; border-radius: 4px 12px 12px 12px; padding: 9px 13px; max-width: 84%; width: fit-content; box-shadow: 0 1px 1px #0002; line-height: 1.4; }
 .bubble.me { align-self: flex-end; background: #d7f5c6; border-radius: 12px 4px 12px 12px; }
 .bubble.typing { color: #5f6e76; font-style: italic; }
-.bubble.link { color: #1564b0; text-decoration: underline; }
+button.bubble.link, .bubble.link { color: #1564b0; text-decoration: underline; border: 0; background: #fff; font-weight: 400; text-align: left; min-height: 40px; }
 .receipt-head { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #14704a; border-bottom: 1px dashed #b4c2bb; padding-bottom: 5px; margin-bottom: 5px; }
 .device.call { background: #14202a; color: #fff; }
 .device.call .device-body { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 18px 18px; text-align: center; overflow: hidden; }
@@ -102,25 +120,29 @@ body.inspecting [data-anchor]:hover { outline: 2px dashed #b26a00; outline-offse
 .line { background: #ffffff12; border-radius: 9px; padding: 9px 13px; line-height: 1.4; }
 .line b { display: block; font-size: 14px; color: var(--amber); }
 .line.me { background: #8ec5ff22; } .line.me b { color: #a9d2ff; }
-.line.found b { color: #6d4300; }
+.call-facts { display: flex; gap: 12px; }
+.device.call[data-view="dialer"] .device-body { justify-content: safe center; overflow: auto; padding: 14px 16px; gap: 9px; }
+.dialpad { display: grid; grid-template-columns: repeat(3, 84px); gap: 6px; } .dialpad button { min-height: 44px; font: 700 19px var(--mono); padding: 0; }
+.dialpad .word { font: 600 14px var(--ui); } .dialpad .go { background: var(--good); border-color: var(--good); color: #06281a; }
+.device.call output { font: 700 26px var(--mono); min-height: 34px; letter-spacing: 3px; }
 
 /* the courier: a panel along the bottom, so he stays in view */
 .layer:has(> .scenario.dialogue) { place-items: end center; padding: 20px; }
-.scenario.dialogue { height: 350px; align-self: end; grid-template-columns: minmax(0, 1fr) 400px; }
+.scenario.dialogue { height: 390px; align-self: end; grid-template-columns: minmax(0, 1fr) 400px; }
 .scenario.dialogue .choice { min-height: 46px; }
 .device.dialogue { background: #141b21f5; color: var(--ink); border: 1px solid var(--line); }
 .device.dialogue .device-body { padding: 16px 20px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
 .dialogue-columns { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; min-height: 0; }
 .observations ul { display: grid; gap: 7px; margin-top: 7px; }
 .observations li { display: flex; gap: 9px; font-size: 15px; line-height: 1.35; padding: 5px; }
-.scenario.dialogue .flags ul { display: none; }
-body:has(.scenario.dialogue) #subtitles { bottom: 385px; }
-body:has(.scenario.dialogue) .hint { bottom: 385px; }
+body:has(#stage .scenario.dialogue) #subtitles { bottom: 425px; }
+body:has(.scenario.dialogue) .hint { bottom: 425px; }
 
 /* the pantry laptop */
 .device.login { background: #1b4f9f; color: #fff; }
-.device.login .device-body { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 24px; }
-form.login { background: #fff; color: #1c2429; border-radius: 12px; padding: 20px 26px; width: min(430px, 100%); margin: 0 auto; display: grid; gap: 12px; }
+.device.login .device-body { display: grid; grid-template: minmax(0, 1fr) / 330px minmax(0, 1fr); gap: 20px; padding: 24px; }
+.device.login .dialogue-columns { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+form.login { background: #fff; color: #1c2429; border-radius: 12px; padding: 20px 26px; width: 100%; margin: auto 0; display: grid; gap: 12px; }
 form.login label, form.login .label { display: grid; gap: 5px; font-weight: 600; font-size: 15px; }
 form.login .field { border: 1px solid #aeb9bf; border-radius: 7px; padding: 11px 13px; font-weight: 400; font-size: 16px; justify-content: flex-start; background: #fff; color: #1c2429; min-height: 46px; }
 form.login button.field { color: #5a6971; }
@@ -131,7 +153,6 @@ form.login button.field:hover { background: #eef4fb !important; }
 
 /* ransomware: the locked computer, the wall phone and the player's own phone */
 .scenario.ransom .side { padding: 12px; gap: 10px; }
-.scenario.ransom .flags li:not(.found, .hinted) { display: none; }
 .scenario.ransom .choice { min-height: 46px; padding-block: 8px; }
 .locked-files b { display: inline-block; }
 .device.ransom .device-body { display: grid; grid-template-rows: auto minmax(0, 1fr); }
@@ -177,14 +198,10 @@ form.login button.field:hover { background: #eef4fb !important; }
   .scenario { grid-template-columns: minmax(0, 1fr) 260px; }
   .scenario.chat, .scenario.call { grid-template-columns: minmax(0, 390px) 260px; }
   .device.email .device-body { grid-template-columns: 170px minmax(0, 1fr); }
-  .dialogue-columns { grid-template-columns: 1fr; } .scenario.dialogue .observations { display: none; }
+  .scenario.dialogue .dialogue-columns { grid-template: auto / minmax(0, 1fr); overflow: auto; }
+  .scenario.dialogue .log { overflow: visible; max-height: none; }
 }
-.text-message { background: #0d1318; border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 17px; line-height: 1.45; text-align: left; margin-top: 20px; }
-
-/* ------------------------------------------------------- evidence check */
-.panel.evidence { width: min(900px, 100%); gap: 14px; }
-.evidence .statements { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.evidence .answer:has(:disabled) { opacity: 0.55; cursor: default; }
-.evidence .row { display: flex; justify-content: space-between; align-items: center; }
-.evidence .count { color: var(--muted); }
-@media (max-width: 760px) { .evidence .statements { grid-template-columns: 1fr; } }
+.card-tools { display: flex; flex-wrap: wrap; gap: 8px; } .card-tools button { background: #fff; color: #1c2429; border-color: #b9c4ca; font-size: 15px; font-weight: 500; min-height: 40px; }
+.card-tools button:hover:not(:disabled) { background: #eef2f4; }
+.note .cta { justify-self: start; background: #ff8d80; border-color: #ff8d80; color: #1c0805; }
+.text-message { background: #0d1318; border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 17px; line-height: 1.45; text-align: left; display: grid; gap: 10px; }

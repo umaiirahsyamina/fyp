@@ -2,6 +2,9 @@
  * pantry.ts: the Day 2 staff pantry, 6 x 4.3 m. Its own origin is the middle of the
  * room (the room itself stands at x = 20, well away from the office).
  */
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
 import type { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
 import { Kit, random } from "./kit";
@@ -144,6 +147,12 @@ export function buildPantry(scene: Scene, root: TransformNode): Room {
     ["Wash", "your own", "mug"].forEach((l, i) => c.fillText(l, w / 2, 170 + i * 88)); c.fillStyle = "#fff"; c.fillRect(190, 460, 200, 210); c.lineWidth = 26; c.strokeStyle = "#fff"; c.beginPath(); c.arc(400, 560, 54, -1.5, 1.5); c.stroke();
     c.fillStyle = "#1c2429"; c.font = "500 36px 'Space Grotesk', sans-serif"; c.fillText("Terima kasih!", w / 2, 740);
   }));
+  // The scam hotline, for anyone who looks up from the phone.
+  const hotline = new StandardMaterial("pantry hotline", scene);
+  hotline.diffuseTexture = new Texture("assets/textures/poster-997.jpg", scene);
+  hotline.specularColor = Color3.Black();
+  kit.box([0.91, 1.26, 0.025], [1.2, 0.97, 2.13], kit.color("#20282d", 0.3), { r: 0.008 });
+  kit.picture(0.85, 1.2, [1.2, 1.6, 2.114], "n", hotline);
   kit.plant(2.66, 1.8, 1.25);
   return room;
 }

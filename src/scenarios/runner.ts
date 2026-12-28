@@ -23,7 +23,7 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
   const scene = scenes[s.id] ?? {};
   const flags = new Flags(s.redFlags, (flagId) => { game.progress(); track("redflag_found", { scenarioId: s.id, flagId }); });
   game.run.flagsFound.set(s.id, flags.found);
-  const screen = new ScenarioScreen(s, flags, s.overlay === "email" || s.overlay === "chat");
+  const screen = new ScenarioScreen(s, s.overlay === "email" || s.overlay === "chat");
 
   // 1. The notice, and the walk to the object.
   hud.objective(fill(text.hud.objective, { day: s.day, n: s.order, total: day.code.length }), s.objectiveText);
@@ -39,10 +39,9 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
   await scene.begin?.(world);
 
   // 2. The decision tree.
-  const stopListening = flags.listen();
-  game.flags = flags;
+  game.busy = true;
   const visited = new Set<string>();
-  let nodeId = s.startNode, before = s.startNode, attempt = 1;
+  let nodeId = s.startNode, attempt = 1;
   let ending: { outcome: Outcome; option: Option } | null = null;
   try {
     while (!ending) {
@@ -50,6 +49,7 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
       const again = visited.has(nodeId);
       visited.add(nodeId);
       game.progress();
+      if (node.help) game.help(`${s.id}:${node.help[0]}`, node.help);
       await scene.node?.(world, nodeId);
       const inWorld = node.options.length > 0 && node.options.every((o) => o.target);
       let choice: Pick;
@@ -72,8 +72,8 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
         if (!again) for (const id of node.speakerLines ?? []) { screen.line(id); await say(id); }
         if (node.autoNext) { nodeId = node.autoNext; continue; }
 
-        const picking = screen.pick(node.options);
-        if (node.idle) {
+        const picking = screen.pick(node.options, node.leave);
+        if (node.idle && !again) {
           let waiting = true;
           void picking.finally(() => (waiting = false)).catch(() => {});
           const { afterMs, voice } = node.idle;
@@ -100,9 +100,7 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
       if (choice.say) screen.you(choice.say);
       if (choice.feedbackVoice) { screen.line(choice.feedbackVoice); await say(choice.feedbackVoice); }
       if (!choice.outcome) {
-        const next = choice.next === "@back" ? before : choice.next!;
-        before = nodeId;
-        nodeId = next;
+        nodeId = choice.next!;
         continue;
       }
 
@@ -124,8 +122,8 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
       ending = { outcome: choice.outcome, option: choice };
     }
   } finally {
-    stopListening();
-    game.flags = null;
+    game.busy = false;
+    game.help(null);
     hud.banner();
   }
 
@@ -134,7 +132,7 @@ export async function runScenario(game: Game, s: Scenario): Promise<void> {
   const { outcome, option } = ending;
   if (option.report) track("reported", { scenarioId: s.id, channel: option.report });
   world.mode = "still";
-  const proven = outcome !== "safe" || (await proveIt(game, s, flags, attempt));
+  const proven = outcome !== "safe" || (await proveIt(game, s, screen, flags, attempt));
   game.run.checks.set(s.id, { outcome, proven });
   const earned = reward(outcome, attempt > 1, proven);
   day.digits.push(s.digit);
@@ -157,10 +155,10 @@ async function debrief(game: Game, s: Scenario, flags: Flags, outcome: Outcome, 
   const t = text.debrief;
   const items = s.redFlags.map((f) => {
     const found = flags.found.has(f.id);
-    return h("li", { className: found ? "found" : "missed" }, icon(found ? "check" : "flag", 20), h("span", null, f.text), h("em", null, found ? t.spotted : t.missed));
+    return h("li", { className: found ? "found" : outcome === "safe" && flags.seen.has(f.id) ? "missed" : "" }, icon(found ? "check" : "flag", 20), h("span", null, f.text), outcome === "safe" && h("em", null, found ? t.spotted : flags.seen.has(f.id) ? t.missed : t.notSeen));
   });
   const over = outcome === "unsafe" && game.day.failed;
-  const facts = outcome === "unsafe" ? [fill(t.breach, { seconds: RULES.breachPenalty })] : [fill(t.digit, { digit: s.digit }), fill(t.xp, { xp }), ...(badge ? [fill(t.badge, { badge: tr(s.badge) })] : [])];
+  const facts = outcome === "unsafe" ? [fill(t.breach, { seconds: RULES.breachPenalty })] : [fill(t.digit, { n: s.order, clue: s.codeClue }), fill(t.xp, { xp }), ...(badge ? [fill(t.badge, { badge: tr(s.badge) })] : [])];
   const tip = option.tip ?? (outcome === "partly" ? t.defaultTip : null);
   const message = outcome === "unsafe" ? s.consequences[option.consequenceId!]!.message : null;
   const showing = ask<void>((done) => h("section", { className: `panel debrief ${outcome}`, role: "dialog", "aria-label": t.title },

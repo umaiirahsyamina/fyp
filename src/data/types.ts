@@ -10,7 +10,11 @@ import voiceFile from "./voice.json";
 export interface Option {
   id: string;
   label: string;
+  /** How the player does it: a control inside the picture, a thing drawn as a tile (the icon's name), an object in the room, or, with none of these, something they say. */
   control?: string;
+  tile?: string;
+  /** The tile is behind the details button of the chat. */
+  menu?: boolean;
   target?: string;
   next?: string;
   outcome?: Outcome;
@@ -23,8 +27,8 @@ export interface Option {
   penalty?: number;
   notice?: string;
 }
-/** One statement in the evidence check. Without a flag it is untrue or proves nothing. */
-export interface Evidence { id: string; text: string; flag?: string }
+/** Something that looks normal. Marking it as suspicious is a mistake, and `why` says so. */
+export interface Decoy { anchor: string; why: string }
 export interface ChatMessage { id: string; from: string; text: string; kind?: string }
 export interface StoryNode {
   view?: string;
@@ -33,6 +37,10 @@ export interface StoryNode {
   autoNext?: string;
   speakerLines?: string[];
   messages?: ChatMessage[];
+  /** The small hint, then the clear one. A node without its own keeps those of the node before it. */
+  help?: string[];
+  /** The player can step away and look around the room. */
+  leave?: boolean;
   idle?: { afterMs: number; voice: string };
   options: Option[];
 }
@@ -50,7 +58,11 @@ export interface Scenario {
   locationObjectId: string;
   objectiveText: string;
   redFlags: RedFlag[];
-  evidence: Evidence[];
+  decoys: Decoy[];
+  /** The pictures to mark after a safe ending, when it is not the last one. */
+  boardViews?: string[];
+  /** The riddle for this check's digit of the exit code. */
+  codeClue: string;
   overlay: string;
   startNode: string;
   activation?: { notice: string };

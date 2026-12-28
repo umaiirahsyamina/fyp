@@ -32,7 +32,7 @@ describe("Bahasa Melayu", () => {
     expect(tr("A brand new sentence.")).toBe("A brand new sentence.");
   });
   it("changes only the wording: ids, answers and badge names stay the same", () => {
-    const facts = () => JSON.stringify([scenarios.map((s) => [s.id, s.badge, s.digit, s.redFlags.map((f) => [f.id, f.anchor]), s.evidence.map((e) => [e.id, e.flag]),
+    const facts = () => JSON.stringify([scenarios.map((s) => [s.id, s.badge, s.digit, s.redFlags.map((f) => [f.id, f.anchor]), s.decoys.map((d) => d.anchor),
       Object.entries(s.nodes).map(([id, n]) => [id, n.view, n.speakerLines, n.options.map((o) => ({ ...o, label: "", say: "", tip: "", notice: "" }))])]),
       Object.values(quizForms).map((f) => f.items.map((i) => [i.id, i.attack, i.answer, i.options.length])), text.badges.reporter.name]);
     const english = facts();

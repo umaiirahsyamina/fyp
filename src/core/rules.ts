@@ -8,12 +8,14 @@ export type FailReason = "breaches" | "timeout";
 
 export const RULES = {
   /** Day 1 has one check more than Day 2, so it lasts longer. */
-  daySeconds: { 1: 600, 2: 480 } as Record<number, number>,
+  daySeconds: { 1: 720, 2: 600 } as Record<number, number>,
   redUnderSeconds: 120,
   breachSlots: 2,
   breachPenalty: 60,
-  hintsPerDay: 1,
+  /** Seconds in one step before the small hint appears. The clear hint after it costs hintCost. */
+  hintAfter: 60,
   hintCost: 30,
+  wrongCodePenalty: 15,
   idleSeconds: 60,
   evidenceNeeded: 3,
   evidenceTries: 2,
@@ -38,8 +40,10 @@ export class Day {
   timeLeft: number;
   xp = 0;
   breaches = 0;
-  hints: number = RULES.hintsPerDay;
+  /** The digits whose clue the player has earned. They still have to work them out. */
   digits: number[] = [];
+  /** Places of the digits that a hint gave away. */
+  readonly given = new Set<number>();
   breached: string[] = [];
   constructor(readonly day: number, readonly code: number[]) {
     this.timeLeft = this.seconds = RULES.daySeconds[day]!;
@@ -56,11 +60,11 @@ export class Day {
     if (!this.breached.includes(scenarioId)) this.breached.push(scenarioId);
     this.tick(RULES.breachPenalty);
   }
-  useHint(): boolean {
-    if (this.hints <= 0) return false;
-    this.hints -= 1;
-    this.tick(RULES.hintCost);
-    return true;
+  useHint(): void { this.tick(RULES.hintCost); }
+  /** Gives away the first digit that is still a riddle. */
+  giveDigit(): void {
+    const at = this.digits.findIndex((_, i) => !this.given.has(i));
+    if (at >= 0) this.given.add(at);
   }
   get failed(): FailReason | null {
     if (this.breaches >= RULES.breachSlots) return "breaches";

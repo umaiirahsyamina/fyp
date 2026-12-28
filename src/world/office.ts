@@ -114,6 +114,12 @@ export function buildOffice(scene: Scene, root: TransformNode): Room {
   kit.plant(-3.62, -3.55, 0.8);
   art(kit, 1, 0.7, 0.9, [-2.75, 1.75, -3.96], "s");
 
+  // The floor number is the first riddle of the exit code.
+  kit.box([0.5, 0.36, 0.02], [-1.9, 1.62, -3.985], kit.color("#10181d", 0.3));
+  kit.picture(0.46, 0.32, [-1.9, 1.8, -3.972], "s", kit.painted("floor sign", [460, 320], (c) => {
+    c.fillStyle = "#10181d"; c.fillRect(0, 0, 460, 320); c.textAlign = "center"; c.fillStyle = "#f2a93b"; c.font = "700 170px 'Space Grotesk', sans-serif"; c.fillText("4", 230, 180); c.fillStyle = "#fff"; c.font = "600 52px 'Space Grotesk', sans-serif"; c.fillText("LEVEL 4", 230, 270);
+  }, { glow: 0.5 }));
+
   // -------------------------------------------------------------- north wall
   sign(kit, [0, 2.52, 3.94]);
   const reader = kit.node("badgeReader", 1.25, 1.3, 3.985);
@@ -129,7 +135,7 @@ export function buildOffice(scene: Scene, root: TransformNode): Room {
   kit.box([0.2, 0.26, 0.05], [0, -0.13, -0.025], kit.color("#b3372f", 0.25), { parent: wallPhone, r: 0.018 });
   kit.box([0.055, 0.23, 0.05], [-0.055, -0.11, -0.075], kit.color("#8f2a24", 0.35), { parent: wallPhone, r: 0.022 });
   for (let i = 0; i < 9; i++) kit.box([0.02, 0.018, 0.01], [0.02 + (i % 3) * 0.028, 0.01 - Math.floor(i / 3) * 0.028, -0.054], kit.color("#f1e9e6", 0.1), { parent: wallPhone, r: 0.004 });
-  thing("wallPhone", "Call security", wallPhone, 0.2);
+  thing("wallPhone", "Use wall phone", wallPhone, 0.2);
   label(kit, "SECURITY", [1.85, 1.6, 3.96], 0.26, 0.055);
   clock(room, [2.6, 2.35, 3.93]);
 

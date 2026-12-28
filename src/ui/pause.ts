@@ -5,6 +5,7 @@ import { saveSettings, settings } from "../core/settings";
 import { text } from "../data/types";
 import type { Game } from "../game";
 import { $, h } from "./dom";
+import { codeClues } from "./notebook";
 import { badgeGrid } from "./screens";
 
 const t = text.pause;
@@ -41,5 +42,5 @@ export const resume = (): void => freeze(false);
 export function toggleProgress(game: Game): void {
   const open = $("progress");
   if (open.childElementCount) { open.replaceChildren(); return; }
-  open.append(h("section.panel.progress-panel", { role: "dialog" }, h("h2", null, text.hud.progressTitle), badgeGrid(game.run, false), h("p", null, text.hud.progressClose)));
+  open.append(h("section.panel.progress-panel", { role: "dialog" }, h("h2", null, text.hud.progressTitle), codeClues(game.day), badgeGrid(game.run, false), h("p", null, text.hud.progressClose)));
 }

@@ -26,6 +26,21 @@ game with the characters packed into one JSON file. The shared link uses that ve
 3. In Terminal > New Terminal run `npm install` once, then `npm run dev`, and open the address it prints.
 4. To save changes to GitHub: Source Control (Ctrl+Shift+G), write a message, **Commit**, then **Sync Changes**.
 
+## How it plays
+
+There is no list of answers. The player works on the objects themselves: links, buttons, menus, a phone
+keypad, a desk phone, things in the room, and things to say.
+
+1. **Act.** An unsafe action shows what the attacker gains, costs time, and the player tries again.
+2. **Prove it.** After a safe action the player marks what looked suspicious on the same screen. `decoys` are
+   the normal things that should be left alone. Two tries; a wrong report costs 20 seconds.
+3. **Get a clue.** Each attack solved gives a clue to one digit of the exit code (`codeClue`), answered by
+   looking around the room. Clues are listed on the keypad and the Tab panel. A wrong code costs 15 seconds.
+
+A small hint opens after 60 seconds on a step. A clearer one costs 30 seconds. Both are in `help`.
+Day 1 lasts 12 minutes and Day 2 lasts 10. These numbers are in `src/core/rules.ts`; the steps are in
+`src/data/scenarios.json`.
+
 ## Phones
 
 The game detects a touch screen: left thumb walks, right thumb looks, a tap uses an object.

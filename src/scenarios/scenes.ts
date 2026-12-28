@@ -27,6 +27,8 @@ const LOCKED = [1, 4, 0];
 function lockScreens(w: World): void { for (const i of LOCKED) w.infect(i); w.infect("mine"); }
 
 let stopRing = (): void => {};
+/** The USB drive is at the IT drop box, so it does not go back on the floor. */
+let handedIn = false;
 
 export const scenes: Record<string, Scene> = {
   phishing: {
@@ -37,12 +39,11 @@ export const scenes: Record<string, Scene> = {
     node(w, id) {
       const carrying = id === "carrying";
       if (carrying) { w.setVisible("usbDrive", false); w.setVisible("usbSpot", true); }
-      for (const thing of ["itDropBox", "usbSpot", "printer", "laptop"]) carrying ? w.glowing.add(thing) : w.glowing.delete(thing);
+      handedIn = id === "dropbox";
     },
     end(w, outcome) {
       w.setVisible("usbSpot", false);
-      if (outcome === "partly") w.setVisible("usbDrive", true);
-      w.glowing.clear();
+      if (outcome === "partly" && !handedIn) w.setVisible("usbDrive", true);
       w.mode = "walk";
     },
   },
@@ -60,7 +61,6 @@ export const scenes: Record<string, Scene> = {
     node(w, id) {
       if (id !== "callSecurity") return;
       const { courier } = w.people;
-      w.glowing.add("wallPhone").add("badgeReader");
       background((async () => {
         await courier.walk([[0, 1.4], [0, -3.1]], 1.6);
         await w.door("exit", true, 500);
@@ -89,9 +89,7 @@ export const scenes: Record<string, Scene> = {
     // The player can reach the desk before the last screen has turned.
     begin: async (w) => { lockScreens(w); await sit(w); },
     async node(w, id) {
-      const choosing = id === "tellIT";
-      for (const thing of ["wallPhone", "smartphone", "laptop"]) choosing ? w.glowing.add(thing) : w.glowing.delete(thing);
-      if (choosing) await standUp(w);
+      if (id === "tellIT") await standUp(w);
       if (id === "reconnect") await sit(w);
       if (id === "search") await w.glide(500, [-1.27, 0.76, 1.16]);
       if (id === "call") await w.glide(500, [1.85, 1.35, 3.98]);

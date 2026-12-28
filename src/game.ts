@@ -1,11 +1,10 @@
 /** game.ts: one playthrough: the intro, the tutorial, the two days and their timer. */
 import { track } from "./core/analytics";
-import { announce, chime, say, sound, stopSounds, speaking } from "./core/audio";
+import { announce, breachSound, chime, say, sound, stopSounds, speaking } from "./core/audio";
 import { Interrupt, background, clock } from "./core/clock";
-import { Day, RULES, bonusBadges, finishDay, overallEnding, type DayResult } from "./core/rules";
+import { Day, RULES, bonusBadges, finishDay, formatTime, overallEnding, type DayResult } from "./core/rules";
 import type { Check } from "./core/results";
 import { dayInfo, fill, scenarios, text } from "./data/types";
-import { Flags } from "./scenarios/flags";
 import { runScenario } from "./scenarios/runner";
 import { SEAT, pantrySeat, ring, sit, standUp } from "./scenarios/scenes";
 import { ScenarioScreen } from "./scenarios/screen";
@@ -13,6 +12,7 @@ import { $, h } from "./ui/dom";
 import { settings } from "./core/settings";
 import { calm, updateTension } from "./core/tension";
 import { hud } from "./ui/hud";
+import { codeClues } from "./ui/notebook";
 import { ask, clearOverlays, fade, keypad, overlayOpen, setFade, show, timeCard } from "./ui/overlay";
 import { PANTRY_X as P, type World } from "./world/world";
 
@@ -33,8 +33,8 @@ const codeOf = (day: number): number[] => scenarios.filter((s) => s.day === day)
 export class Game {
   run = new Run();
   day = new Day(1, codeOf(1));
-  /** The red flags of the scenario on the screen, for hints. */
-  flags: Flags | null = null;
+  /** True while the player is handling an attack. */
+  busy = false;
   /** True while the pause menu may open. */
   playing = false;
   private timing = false;
@@ -44,6 +44,9 @@ export class Game {
   private idle = 0;
   private warned = 0;
   private dread = 0;
+  /** The hints for what the player is doing now, and how far they have gone in each step. */
+  private step: { key: string; words: string[]; onClear?: () => void } | null = null;
+  private stuck = new Map<string, { seconds: number; shown: number }>();
 
   constructor(readonly world: World) {
     hud.onHint = () => this.hint();
@@ -76,25 +79,53 @@ export class Game {
   hold(on: boolean): void { this.holds += on ? 1 : -1; }
   checkDay(): void { if (this.day.failed) throw new Interrupt("dayOver"); }
 
+  /** The hints for the step that starts now. The same key again carries on where it was. */
+  help(key: string | null, words: string[] = [], onClear?: () => void): void {
+    this.step = key ? { key, words, onClear } : null;
+    if (key && !this.stuck.has(key)) this.stuck.set(key, { seconds: 0, shown: 0 });
+    const shown = key ? this.stuck.get(key)!.shown : 0;
+    hud.help(shown ? words[shown - 1]! : null);
+  }
+  /** The player asks for the clear hint, which costs time. The small one before it comes by itself. */
   hint(): void {
-    if (!this.timing || this.holds || clock.paused || this.day.hints === 0) return;
-    if (!this.flags || !overlayOpen()) { hud.notice(text.hud.hintClosed); return; }
-    const flagId = this.flags.hint();
-    if (!flagId) { hud.notice(text.hud.hintNone); return; }
+    const step = this.step;
+    if (!this.timing || this.holds || clock.paused || !step) return;
+    const at = this.stuck.get(step.key)!;
+    if (at.shown !== 1) return;
+    at.shown = 2;
     this.day.useHint();
     this.progress();
     hud.notice(fill(text.hud.hintUsed, { cost: RULES.hintCost }));
-    const scenario = scenarios.find((s) => s.redFlags.some((f) => f.id === flagId))!;
-    track("hint_used", { scenarioId: scenario.id, flagId });
+    step.onClear?.();
+    if (this.step === step) hud.help(step.words[1]!);
+    track("hint_used", { scenarioId: step.key.split(":")[0], step: step.key, level: 2 });
     if (this.day.failed) clock.cancel(new Interrupt("dayOver"));
+  }
+  /** What the hint button says now. */
+  private hintButton(): { label: string; ready: boolean } {
+    const at = this.step && this.stuck.get(this.step.key), t = text.hud;
+    if (!at || at.shown === 2) return { label: t.hintNone, ready: false };
+    if (at.shown === 1) return { label: fill(t.hintButton, { cost: RULES.hintCost }), ready: true };
+    return { label: fill(t.hintSoon, { time: formatTime(RULES.hintAfter - at.seconds) }), ready: false };
+  }
+  /** The small hint appears after a while in the same step. */
+  private countStuck(seconds: number): void {
+    const step = this.step, at = step && this.stuck.get(step.key);
+    if (!step || !at || at.shown) return;
+    at.seconds += seconds;
+    if (at.seconds < RULES.hintAfter) return;
+    at.shown = 1;
+    chime();
+    hud.help(step.words[0]!);
+    track("hint_used", { scenarioId: step.key.split(":")[0], step: step.key, level: 1 });
   }
 
   /** Runs every frame. */
   tick(ms: number): void {
-    hud.update(this.day, this.run.xp);
+    hud.update(this.day, this.run.xp, this.hintButton());
     if (clock.paused) return;
     const roaming = this.waiting !== null && !overlayOpen();
-    updateTension(ms / 1000, { timeLeft: this.day.timeLeft / this.day.seconds, secondsLeft: this.day.timeLeft, breaches: this.day.breaches, hesitating: this.flags && overlayOpen() ? this.idle : 0, roaming, running: this.timing && this.holds === 0 }, $("dread"), () => this.world.flicker());
+    updateTension(ms / 1000, { timeLeft: this.day.timeLeft / this.day.seconds, secondsLeft: this.day.timeLeft, breaches: this.day.breaches, hesitating: this.busy && overlayOpen() ? this.idle : 0, roaming, running: this.timing && this.holds === 0 }, $("dread"), () => this.world.flicker());
     if (!this.timing || this.holds > 0) return;
     const over = this.day.tick(ms / 1000);
     const warnings = [[RULES.redUnderSeconds, text.pa.threeMinutes], [60, text.pa.oneMinute]] as const, due = warnings[this.warned];
@@ -105,6 +136,7 @@ export class Game {
       this.dread++;
     }
     this.idle += ms / 1000;
+    this.countStuck(ms / 1000);
     if (this.idle > RULES.idleSeconds) hud.pulse(true);
     if (over) clock.cancel(new Interrupt("dayOver"));
   }
@@ -112,12 +144,12 @@ export class Game {
   /** Puts everything back to a quiet room. */
   clean(): void {
     calm(); clearOverlays(); stopSounds(); ring(false); hud.banner(); hud.prompt(null); hud.pulse(false);
-    this.timing = false; this.holds = 0; this.flags = null; this.waiting = null; this.target(null);
+    this.timing = false; this.holds = 0; this.busy = false; this.help(null); this.waiting = null; this.target(null);
     const w = this.world;
     w.glowing.clear(); w.closeDoors(); w.cleanScreens(); w.mode = "still";
     w.setVisible("usbDrive", false); w.setVisible("usbSpot", false);
     for (const p of Object.values(w.people)) p.show(false);
-    document.body.classList.remove("inspecting", "cctv");
+    document.body.classList.remove("cctv");
   }
 
   /** Plays something that has a Skip button. */
@@ -198,7 +230,7 @@ export class Game {
     } catch (e) {
       if (!(e instanceof Interrupt && e.kind === "jump")) throw e;
       clearOverlays();
-    } finally { hud.banner(); this.target(null); document.body.classList.remove("inspecting"); }
+    } finally { hud.banner(); this.target(null); }
     if (Math.abs(w.camera.position.y - 1.62) > 0.1) await standUp(w);
     w.mode = "walk";
   }
@@ -206,19 +238,17 @@ export class Game {
   private async tutorialMail(step: (words: string) => void): Promise<void> {
     const t = text.tutorial, base = scenarios.find((s) => s.id === "phishing")!;
     const lesson = { ...base, content: { ...base.content, emails: base.content.emails.filter((e: { scenarioEmail?: boolean; genuine?: boolean }) => !e.scenarioEmail && !e.genuine) } };
-    let found = (): void => {};
-    const flags = new Flags([{ id: "tutorial", text: t.senderFlag, anchor: "tutorial-sender" }], () => found(), t.flagsTitle);
-    const screen = new ScenarioScreen(lesson, flags, false), stop = flags.listen();
+    const screen = new ScenarioScreen(lesson, false);
     try {
       screen.render(base.nodes["email"]!, "email");
       screen.open();
       step(t.openEmail);
       await clock.task<void>((done) => screen.onMail((id) => { if (id === "hr") done(); }));
       step(t.inspect);
-      await clock.task<void>((done) => { found = done; });
+      await screen.mark(new Set(), 1, h("p", null, t.markHelp));
       step(t.inspected);
       await screen.pick([{ id: "go", label: t.finishInspect }]);
-    } finally { stop(); screen.hide(); }
+    } finally { screen.hide(); }
   }
 
   // --------------------------------------------------------------- Day 2 opening
@@ -250,7 +280,7 @@ export class Game {
   async playDay(n: number, from?: string): Promise<DayResult> {
     const w = this.world;
     this.day = new Day(n, codeOf(n));
-    this.warned = 0; this.dread = 0; this.holds = 0; this.idle = 0; this.timing = true; this.playing = true;
+    this.warned = 0; this.dread = 0; this.holds = 0; this.idle = 0; this.stuck.clear(); this.timing = true; this.playing = true;
     hud.show(true);
     const today = scenarios.filter((s) => s.day === n).sort((a, b) => a.order - b.order);
     const first = from === "exit" ? today.length : Math.max(0, today.findIndex((s) => s.id === from));
@@ -281,14 +311,18 @@ export class Game {
     hud.objective(fill(text.hud.dayLabel, { day: n, title: dayInfo[n - 1]!.title }), n === 1 ? text.hud.exitCodeObjective : text.hud.exitCodeObjectiveDay2);
     w.mode = "walk";
     this.target(pad);
+    // Each clear hint gives away one digit; then the wait for the next hint starts again.
+    const riddle = (round: number): void => this.help(`exit${n}:${round}`, text.hud.codeHelp, () => { this.day.giveDigit(); document.querySelector(".code-clues")?.replaceWith(codeClues(this.day)); riddle(round + 1); });
+    riddle(1);
     do {
       await this.use([pad]);
       w.mode = "still";
-      const right = await keypad(n === 1 ? k.doorTitle : k.title, this.day.code.length, (typed) => this.day.isCode(typed), { ready: fill(k.doorReady, { n: this.day.code.length }), wrong: k.wrong, clear: k.clear, enter: k.enter, leave: k.leave });
+      const right = await keypad(n === 1 ? k.doorTitle : k.title, this.day.code.length, (typed) => this.day.isCode(typed), { ready: k.doorReady, wrong: fill(k.wrong, { seconds: RULES.wrongCodePenalty }), clear: k.clear, enter: k.enter, leave: k.leave }, () => codeClues(this.day), () => { this.day.tick(RULES.wrongCodePenalty); breachSound(); if (this.day.failed) clock.cancel(new Interrupt("dayOver")); });
       w.mode = "walk";
       if (right) break;
     } while (true);
     this.timing = false;
+    this.help(null);
     this.target(null);
     w.mode = "still";
     hud.show(false);

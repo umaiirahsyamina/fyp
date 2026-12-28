@@ -24,28 +24,32 @@ describe("a day", () => {
   it("fails at the second breach and takes 60 s for each", () => {
     const d = day();
     d.breach("phishing");
-    expect([d.timeLeft, d.failed]).toEqual([540, null]);
+    expect([d.timeLeft, d.failed]).toEqual([660, null]);
     d.breach("phishing");
-    expect([d.timeLeft, d.failed, d.breached]).toEqual([480, "breaches", ["phishing"]]);
+    expect([d.timeLeft, d.failed, d.breached]).toEqual([600, "breaches", ["phishing"]]);
   });
   it("fails when the time is up", () => {
     const d = day();
-    expect(d.tick(599)).toBe(false);
+    expect(d.tick(719)).toBe(false);
     expect(d.tick(5)).toBe(true);
     expect(d.failed).toBe("timeout");
   });
-  it("gives one hint for 30 s", () => {
+  it("takes 30 s for a clear hint, and gives away one digit at a time", () => {
     const d = day();
-    expect([d.useHint(), d.useHint(), d.timeLeft]).toEqual([true, false, 570]);
+    d.digits.push(4, 9);
+    d.useHint(); d.giveDigit();
+    expect([d.timeLeft, [...d.given]]).toEqual([690, [0]]);
+    d.giveDigit(); d.giveDigit();
+    expect([...d.given]).toEqual([0, 1]);
   });
-  it("gives Day 2 less time than Day 1", () => expect([day(1).timeLeft, day(2).timeLeft]).toEqual([600, 480]));
+  it("gives Day 2 less time than Day 1", () => expect([day(1).timeLeft, day(2).timeLeft]).toEqual([720, 600]));
   it("accepts only the right code", () => expect([day().isCode("493"), day().isCode("439")]).toEqual([true, false]));
 });
 
 describe("endings", () => {
   const clean = () => finishDay(day());
   const breached = () => { const d = day(); d.breach("x"); return finishDay(d); };
-  const failed = () => { const d = day(); d.tick(600); return finishDay(d); };
+  const failed = () => { const d = day(); d.tick(720); return finishDay(d); };
   it("ranks both days together", () => {
     expect(overallEnding([clean(), clean()])).toBe("clean");
     expect(overallEnding([clean(), breached()])).toBe("escaped");
@@ -53,7 +57,7 @@ describe("endings", () => {
   });
   it("gives the bonus badges", () => {
     expect(bonusBadges([clean(), clean()], 7, 7)).toEqual(["Clean Escape", "Speed Escaper", "Reporter"]);
-    const slow = day(); slow.tick(420);
+    const slow = day(); slow.tick(540);
     expect(bonusBadges([clean(), finishDay(slow)], 6, 7)).toEqual(["Clean Escape"]);
     expect(bonusBadges([failed(), clean()], 0, 7)).toEqual([]);
   });
@@ -115,13 +119,19 @@ describe("scenario content", () => {
     }
     expect(s.redFlags.every((f) => anchorsOf(f).length > 0)).toBe(true);
   });
-  it.each(scenarios.map((s) => [s.id, s] as const))("%s: the evidence check is fair", (_id, s) => {
-    const real = s.evidence.filter((e) => e.flag), ids = s.redFlags.map((f) => f.id);
-    expect(real.every((e) => ids.includes(e.flag!))).toBe(true);
-    expect(real.length).toBeGreaterThanOrEqual(RULES.evidenceNeeded);
-    expect(s.evidence.length - real.length).toBeGreaterThanOrEqual(3);
-    // No choice screen may offer a safe answer without something tempting beside it.
-    for (const n of Object.values(s.nodes)) if (n.options.some((o) => o.outcome === "safe")) expect(n.options.length).toBeGreaterThan(1);
+  it.each(scenarios.map((s) => [s.id, s] as const))("%s: the marking is fair", (_id, s) => {
+    const flags = s.redFlags.flatMap(anchorsOf), decoys = s.decoys.map((d) => d.anchor);
+    expect(s.redFlags.length).toBeGreaterThanOrEqual(RULES.evidenceNeeded);
+    expect(decoys.length).toBeGreaterThanOrEqual(3);
+    expect(decoys.filter((d) => flags.includes(d))).toEqual([]);
+  });
+  it.each(scenarios.map((s) => [s.id, s] as const))("%s: nothing lists the answers", (_id, s) => {
+    for (const [id, n] of Object.entries(s.nodes)) {
+      // What is offered as words is something to say, never a description of an action.
+      for (const o of n.options) if (!o.control && !o.target && !o.tile) expect(o.say, `${id} ${o.id}`).toBeTruthy();
+      if (n.options.some((o) => o.outcome === "safe")) expect(n.options.length).toBeGreaterThan(1);
+      if (n.help) expect(n.help).toHaveLength(2);
+    }
   });
   it("has 14 questions per quiz form, 2 per attack", () => {
     for (const form of [quizForms.A, quizForms.B]) {

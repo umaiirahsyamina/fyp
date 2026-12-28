@@ -43,11 +43,11 @@
     "subtitle": "A social engineering escape room",
     "stepsHeading": "How to escape",
     "steps": [
-      "Spot what is wrong with each message, call or visitor",
-      "Handle it safely to earn one digit of the exit code",
-      "Day 1: type the code at the office exit",
-      "Day 2: type the code at the pantry door",
-      "Finish before the timer runs out: 10 minutes on Day 1, 8 on Day 2"
+      "Work out what is wrong with each message, call or visitor",
+      "Decide for yourself what to do: there is no list of answers",
+      "Mark what gave the attack away to earn a clue to the exit code",
+      "Solve the clues, then type the code at the door",
+      "Finish before the timer runs out: 12 minutes on Day 1, 10 on Day 2"
     ],
     "controlsHeading": "Quick controls",
     "controls": [
@@ -64,16 +64,12 @@
         "action": "Interact"
       },
       {
-        "key": "I",
-        "action": "Inspect a screen"
-      },
-      {
         "key": "H",
         "action": "Hint"
       },
       {
         "key": "Tab",
-        "action": "Progress"
+        "action": "Clues and badges"
       },
       {
         "key": "Esc",
@@ -88,19 +84,23 @@
     "sections": [
       {
         "heading": "Goal",
-        "body": "The game has two days: four attacks on Day 1 and three on Day 2. Each time you handle an attack, the system releases one digit of that day's code. Day 1: type the code on the keypad by the office exit. Day 2: type it on the keypad by the pantry door."
+        "body": "The game has two days: four attacks on Day 1 and three on Day 2. Each attack you handle earns a clue to one digit of that day's code. Solve the clues by looking around the room, then type the code on the keypad by the door."
+      },
+      {
+        "heading": "No answer list",
+        "body": "Nobody tells you what you can do. Try things: use the buttons on the screen, the things around it, and the objects in the room. When you talk to someone, you choose what to say."
       },
       {
         "heading": "Three outcomes",
-        "body": "Safe: you verify, report and give the right evidence. You earn the digit, 100 XP and a badge. Partly safe: you avoid the attack but do not report it. You earn the digit and 50 XP. Unsafe: you fall for it. You see what happens, then try again."
+        "body": "Safe: you stop the attack, report it and mark the right evidence. You earn the clue, 100 XP and a badge. Partly safe: you avoid the attack but others are still at risk. You earn the clue and 50 XP. Unsafe: you fall for it. You see what happens, then try again."
       },
       {
         "heading": "Evidence",
-        "body": "After a safe choice, you must pick the warning signs that prove it was an attack. A wrong answer costs 20 seconds. After two wrong answers you still get the digit, but only 75 XP and no badge. Inspect everything before you decide. Not every message is fake: reporting a genuine one also costs 20 seconds."
+        "body": "After a safe ending, you mark everything on the screen that looked suspicious. Marking something normal costs 20 seconds. After two wrong reports you still get the clue, but only 75 XP and no badge. Not every message is fake: reporting a genuine one also costs 20 seconds."
       },
       {
         "heading": "Lockdown timer",
-        "body": "You have 10:00 on Day 1 and 8:00 on Day 2. The timer stops while you read a debrief or pause the game. An unsafe choice costs 60 seconds. At 00:00 that day's lockdown fails."
+        "body": "You have 12:00 on Day 1 and 10:00 on Day 2. The timer stops while you read a debrief or pause the game. An unsafe choice costs 60 seconds, and a wrong exit code costs 15. At 00:00 that day's lockdown fails."
       },
       {
         "heading": "Breach Meter",
@@ -108,11 +108,11 @@
       },
       {
         "heading": "Hints",
-        "body": "You have 1 hint each day. Press H to highlight one warning sign you have not found yet. It costs 30 seconds."
+        "body": "If you are stuck in one step for a minute, a small hint appears. If that is not enough, press H for a clearer one. It costs 30 seconds."
       },
       {
         "heading": "Controls",
-        "body": "WASD to move, mouse to look, E or left click to interact, I to inspect a screen, H for a hint, Tab for badges, Esc to pause."
+        "body": "WASD to move, mouse to look, E or left click to interact, H for a clearer hint, Tab for clues and badges, Esc to pause."
       }
     ]
   },
@@ -136,24 +136,23 @@
     "objective": "Day {day} · Objective {n} / {total}",
     "tutorialObjectiveTitle": "Tutorial",
     "tutorialObjective": "Follow the steps at the top of the screen",
-    "exitCodeObjective": "Type the exit code on the keypad",
-    "hintButton": "Hint · {n} left · −{cost} s",
+    "exitCodeObjective": "Solve the clues, then type the exit code on the keypad",
+    "hintButton": "Clearer hint · −{cost} s",
     "hintKey": "H",
-    "controls": "WASD move · Mouse look · E interact · I inspect · H hint · Tab progress · Esc pause",
+    "controls": "WASD move · Mouse look · E interact · H hint · Tab clues · Esc pause",
     "notNow": "Not now. Finish your current check first.",
     "hintUsed": "Hint used: −{cost} s",
-    "progressTitle": "Badges and progress",
+    "progressTitle": "Clues and badges",
     "progressClose": "Press Tab to close",
     "badgeEarned": "Earned",
     "badgeLocked": "Not yet earned",
     "badgeMissed": "Missed",
     "bonusBadgeNote": "Awarded when you escape",
     "dayLabel": "Day {day} · {title}",
-    "exitCodeObjectiveDay2": "Type the door code on the keypad by the pantry door",
+    "exitCodeObjectiveDay2": "Solve the clues, then type the door code on the keypad by the pantry door",
     "exitCodeNotice": "Security radio: thanks, all of today's checks are done. Enter the exit code on the keypad by the exit door.",
     "exitCodeNoticeDay2": "IT: thanks, all of today's checks are done. Enter the door code on the keypad by the pantry door.",
-    "hintNone": "No new warning sign on this screen yet. Keep going.",
-    "hintClosed": "Hints work while a message, call or visitor is on the screen.",
+    "hintNone": "No hint for this step",
     "carrying": "Carrying: USB drive",
     "notHere": {
       "exitDoor": "The exit is locked. The code goes in the keypad beside it.",
@@ -162,7 +161,16 @@
       "pantryDoor": "The pantry door is locked. The code goes in the keypad beside it.",
       "smartphone": "No new messages.",
       "wallPhone": "A direct line to the security desk. Nothing to report right now."
-    }
+    },
+    "hintSoon": "Hint in {time}",
+    "hintTitle": "Hint",
+    "cluesTitle": "Clues to today's code",
+    "clueLabel": "Digit {n}",
+    "cluesNone": "None yet. Each attack you handle earns one.",
+    "codeHelp": [
+      "Every clue is about something you can see in this room. Walk around and look at the walls and the furniture.",
+      "One digit is filled in for you at the top left."
+    ]
   },
   "pa": {
     "speaker": "PA",
@@ -208,14 +216,15 @@
     "title": "Debrief",
     "redFlags": "Red flags",
     "lesson": "Lesson",
-    "digit": "Exit code digit released: {digit}",
+    "digit": "Clue to digit {n}: {clue}",
     "xp": "+{xp} XP",
     "badge": "Badge earned: {badge}",
     "breach": "Breach Meter +1 · −{seconds} s",
     "retry": "Try again",
     "defaultTip": "Avoiding the attack protects you. Reporting it protects everyone.",
     "spotted": "You spotted this",
-    "missed": "Missed"
+    "missed": "Missed",
+    "notSeen": "Also a warning sign"
   },
   "pause": {
     "title": "Paused",
@@ -389,12 +398,7 @@
     "downloadNote": "Researcher only. Events stored on this computer and not yet sent: {n}."
   },
   "scenario": {
-    "inspect": "Inspect",
-    "inspectKey": "I",
-    "inspectOn": "Inspecting: point at anything that looks suspicious.",
-    "flagsTitle": "Red flags found: {n} / {total}",
-    "flagHidden": "Not found yet",
-    "hintTag": "Hint",
+    "say": "What do you say?",
     "leave": "Step away"
   },
   "keypad": {
@@ -408,10 +412,10 @@
     "enter": "Enter",
     "clear": "Clear",
     "backspace": "Delete",
-    "wrong": "Wrong code. Check the digits on your HUD and try again.",
+    "wrong": "Wrong code. −{seconds} s",
     "leave": "Step away",
     "doorTitle": "Exit door keypad",
-    "doorReady": "Enter the {n}-digit exit code."
+    "doorReady": "Solve the clues to find the code."
   },
   "tutorial": {
     "title": "Tutorial",
@@ -419,18 +423,16 @@
     "walk": "Walk to your desk with W A S D. It is the cubicle with the white monitor.",
     "sit": "Look at your computer and press E.",
     "openEmail": "Open the email from HR.",
-    "inspect": "Press I to inspect, then point at the sender's address.",
-    "inspected": "The address ends in nexora.com.my, the real company domain. Check senders and links like this before you trust them.",
+    "inspect": "After each attack you mark what looked suspicious. Practise now: click the sender's address, then send.",
+    "inspected": "That address ends in nexora.com.my, the real company domain. Compare every sender with it. In the lockdown, nobody will tell you what to do next.",
     "finishInspect": "Continue",
-    "flagsTitle": "Checks done: {n} / {total}",
-    "senderFlag": "Sender's real domain: nexora.com.my",
     "tooltipNext": "Next",
     "tooltipStart": "Start the lockdown",
     "tooltips": [
       {
         "target": "status",
         "title": "Lockdown timer and exit code",
-        "body": "You have 10:00 today. Each attack you handle releases one digit of today's 4-digit exit code."
+        "body": "You have 12:00 today. Each attack you handle earns a clue to one digit of today's 4-digit exit code. Press Tab to read your clues."
       },
       {
         "target": "breach",
@@ -445,9 +447,10 @@
       {
         "target": "hint",
         "title": "Hints",
-        "body": "Press H for a hint. You have 1 hint each day. It costs 30 seconds and points out one warning sign you have not found."
+        "body": "If you are stuck for a minute, a small hint appears here. Press H for a clearer one, which costs 30 seconds."
       }
-    ]
+    ],
+    "markHelp": "Click a part of the email to mark it. Click it again to undo."
   },
   "exit": {
     "walking": "The exit door unlocks."
@@ -475,12 +478,17 @@
     "continue": "Continue to Day {day}"
   },
   "evidence": {
-    "title": "Your report: what is the evidence?",
-    "body": "Choose the {n} statements that show this was an attack. The others are untrue, or are normal on their own.",
+    "title": "What gave it away?",
+    "body": "Mark everything that looked suspicious, at least {n}. Leave normal things alone.",
     "send": "Send the report",
-    "count": "{n} of {total} chosen",
-    "wrong": "Not enough proof: {right} of your {total} choices are real warning signs. −{seconds} s. Try once more.",
-    "failed": "IT had to finish your report, so you get less XP and no badge this time."
+    "count": "Marked: {n}",
+    "wrong": "You marked something that proves nothing. −{seconds} s. Look again, then send it once more.",
+    "failed": "IT had to finish your report, so you get less XP and no badge this time.",
+    "otherScreen": "Show the other screen",
+    "help": [
+      "Ask of each part: would a genuine message, caller or visitor need this?",
+      "One warning sign is outlined for you. Mark it, then look for more like it."
+    ]
   },
   "touch": {
     "pause": "Pause",
@@ -504,10 +512,10 @@
       "hud.progressClose": "Tap the star to close",
       "hud.hintKey": "?",
       "world.interactKey": "Tap",
-      "scenario.inspectOn": "Inspecting: tap anything that looks suspicious. Buttons do nothing while you inspect.",
       "tutorial.walk": "Walk to your desk: slide your left thumb to walk and your right thumb to look. It is the cubicle with the white monitor.",
       "tutorial.sit": "Turn to your computer and tap it.",
-      "tutorial.inspect": "Tap Inspect, then tap the sender's address."
+      "tutorial.inspect": "After each attack you mark what looked suspicious. Practise now: tap the sender's address, then send.",
+      "tutorial.markHelp": "Tap a part of the email to mark it. Tap it again to undo."
     }
   }
 }
