@@ -73,7 +73,7 @@ export async function quiz(form: "A" | "B"): Promise<QuizResult> {
         h("fieldset", null, h("legend", null, h("h2", null, item.question)), ...item.options.map((o, k) => h("label.answer", null, h("input", { type: "radio", name: "answer", value: String(k), onchange: () => { chosen = k; next.disabled = false; } }), o))),
         h("div.row", null, next));
     });
-    answers.push({ itemId: item.id, attack: item.attack, selected, correct: selected === item.answer });
+    answers.push({ itemId: item.id, attack: item.attack, ...(item.also && { also: item.also }), selected, correct: selected === item.answer });
   }
   const score = answers.filter((a) => a.correct).length;
   track(form === "A" ? "prequiz_submit" : "postquiz_submit", { score, answers });

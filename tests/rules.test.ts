@@ -133,10 +133,13 @@ describe("scenario content", () => {
       if (n.help) expect(n.help).toHaveLength(2);
     }
   });
-  it("has 14 questions per quiz form, 2 per attack", () => {
+  it("has 6 questions per quiz form, which cover each attack once and match between the forms", () => {
+    const covers = (form: typeof quizForms.A) => form.items.map((i) => [i.attack, i.also].filter(Boolean));
+    expect(covers(quizForms.A)).toEqual(covers(quizForms.B));
     for (const form of [quizForms.A, quizForms.B]) {
-      expect(form.items).toHaveLength(14);
-      for (const s of new Set(form.items.map((i) => i.attack))) expect(form.items.filter((i) => i.attack === s)).toHaveLength(2);
+      expect(form.items).toHaveLength(6);
+      expect(form.intro).toContain("6 short questions");
+      expect(covers(form).flat().sort()).toEqual(scenarios.map((s) => s.id).sort());
       expect(form.items.every((i) => i.options[i.answer])).toBe(true);
     }
   });

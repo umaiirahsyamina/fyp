@@ -25,6 +25,11 @@ describe("personal results", () => {
     expect(a).toMatchObject({ before: { right: 0, total: 2 }, after: { right: 2, total: 2 }, practise: false });
     expect(g).toMatchObject({ before: null, after: null, practise: false });
   });
+  it("counts a question that covers two attacks for both of them", () => {
+    const shared: QuizResult = { score: 0, total: 1, answers: [{ itemId: "x", attack: "a", also: "b", selected: 1, correct: false }] };
+    const list = attackResults(["a", "b"], run([], { a: safe, b: safe }), null, shared);
+    expect(list.map((r) => r.after)).toEqual([{ right: 0, total: 1 }, { right: 0, total: 1 }]);
+  });
   it("puts attacks that fooled the player first, then quiz mistakes, then the rest", () => {
     const played = run(["d"], { a: safe, b: { outcome: "partly", proven: true }, c: safe, d: safe });
     const list = toPractise(attackResults(["a", "b", "c", "d", "e"], played, null, quiz({ a: [true, true], b: [true, true], c: [false, true], d: [true, true] })));

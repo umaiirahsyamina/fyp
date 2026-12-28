@@ -73,7 +73,8 @@ export interface Scenario {
   clue?: Clue | null;
   debrief: { lesson: string; card?: string };
 }
-export interface QuizItem { id: string; attack: string; question: string; options: string[]; answer: number }
+/** `also` is a second attack that the same question covers. */
+export interface QuizItem { id: string; attack: string; also?: string; question: string; options: string[]; answer: number }
 export interface QuizForm { title: string; intro: string; items: QuizItem[] }
 
 translated(scenarioFile);

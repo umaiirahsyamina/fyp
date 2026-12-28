@@ -89,7 +89,8 @@ over the file. Keep `subtitle` in `src/data/voice.json` the same as what is said
 ## Before the study
 
 - `src/data/text.json`: the consent sheet is a placeholder. The game asks for a name, so your ethics approval must cover that.
-- `src/data/quiz.json`: both quizzes are drafts to replace with validated items.
+- `src/data/quiz.json`: both quizzes are drafts to replace with validated items. Each has 6 questions; the last one
+  covers ransomware and smishing together (`also`), so all seven attacks are asked about.
 - `src/data/survey.json`: the MEEGA+ items are placeholders.
 
 ## The results page

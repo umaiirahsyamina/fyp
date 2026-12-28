@@ -5,7 +5,7 @@
  */
 import type { DayResult, Outcome } from "./rules";
 
-export interface QuizAnswer { itemId: string; attack: string; selected: number; correct: boolean }
+export interface QuizAnswer { itemId: string; attack: string; also?: string; selected: number; correct: boolean }
 export interface QuizResult { score: number; total: number; answers: QuizAnswer[] }
 
 /** How a check ended. `proven` is false when the evidence was wrong. */
@@ -22,7 +22,7 @@ export interface AttackResult {
 
 /** Null when the quiz was not taken or has no question about this attack. */
 function tally(quiz: QuizResult | null, attack: string): Tally | null {
-  const about = quiz?.answers.filter((a) => a.attack === attack) ?? [];
+  const about = quiz?.answers.filter((a) => a.attack === attack || a.also === attack) ?? [];
   return about.length ? { right: about.filter((a) => a.correct).length, total: about.length } : null;
 }
 export const missed = (t: Tally | null): number => (t ? t.total - t.right : 0);
